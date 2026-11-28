@@ -14,7 +14,7 @@ export const neutralStock: FilmStock = {
 }
 
 export const filmStocks: Record<SceneId,FilmStock> = {
-  architecture: {temperature:.12, contrast:1.08, saturation:.92, shadows:[.96,.98,1.04], highlights:[1.04,1.01,.95]},
-  'still-life': {temperature:-.05, contrast:1.14, saturation:.84, shadows:[.95,.97,1.03], highlights:[1.03,1.01,.97]},
-  greenhouse: {temperature:.04, contrast:1.06, saturation:.96, shadows:[.95,1.01,.97], highlights:[1.04,1.03,.96]}
+  weighbridge:{...neutralStock,temperature:.38},
+  'coast-station': {temperature:0,contrast:1.065,saturation:1.04,shadows:[.955,.995,1.055],highlights:[1.012,1,.99]},
+  'lamp-workshop': {temperature:0, contrast:1.05, saturation:.96, shadows:[.985,.99,1.01], highlights:[1.01,1,.985]},
 }

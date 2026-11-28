@@ -1,60 +1,31 @@
 # 暗箱 · Obscura View Camera
 
-一台在浏览器中操作的 4×5 技术相机。在同一个摄影现场，一边看毛玻璃上的影像，一边移动镜头板、片夹与皮腔，观察焦平面怎样切过桌上的药瓶、温室叶脉或街角的立面。
+在浏览器里操作一台 4×5 技术相机。看着毛玻璃伸缩皮腔，转动前后组，再从侧面看焦平面怎样穿过实物。桌面版 v1.0.0 已定稿，手机版开放试用。
 
-A working 4×5 view camera in your browser. Focus on a bottle label near the back of a silver-gelatin workshop, then tilt the lens and watch the plane of focus cut across the table. The scene in the ground glass is rendered through the camera you are adjusting.
+[在线取景](https://alicemarskov.github.io/obscura-view-camera/) · [下载离线 ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/v1.0.0/Obscura-4x5-v1.0.0.zip) · [操作与光学说明](docs/optics.zh-CN.md) · [English](README.en.md)
 
-[在线取景 / Open the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [离线单文件 / Download HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/v0.2.0/Obscura-4x5-v0.2.0.html) · [版本与校验值 / Release & checksum](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/v0.2.0) · [English guide](#english-guide)
+![三处原机位的毛玻璃样片，依次为科德角船库、修灯铺灯座和地磅房窗口](public/manual-scenes.webp)
 
-![三个摄影现场的毛玻璃成像 / Three ground-glass views from the simulator](verification/scene-triptych.jpg)
-
-## 中文指南
-
-**第一次试拍。** 选择「银盐工作间」，保留 150 mm 镜头。点「正像」可将毛玻璃翻正。把干版盒放大到 2×，钉住测点 A，再拖到前面的药瓶纸标。打开「峰值」，选择「前组 → 俯仰」，一点点调整。再到「皮腔 / 整机」微调皮腔，同时查看两处文字。比较不同光圈时，关闭「全开对焦」。
-
-**检查光路。** 点「机位」并选择「光路侧视」，打开「光学平面」和「景深」。实物上的绿线标出绝对合焦的位置。把光圈从 f/5.6 收到 f/32，近、远两界会分开，允许合焦的区域随之扩大。虚线及交点只在落入可见范围时显示。
-
-![工作间前组俯仰 12°，比较两个光圈的景深，及焦平面切过实物的位置 / Depth of field at f/5.6 and f/32 in the workshop](verification/depth-guides.png)
-
-| 想观察的现象 | 可以操作的部位 |
+| 拍摄地点 | 第一张可以怎样拍 |
 | --- | --- |
-| 近物与远物能否同时清晰 | 前后组独立俯仰与摆动、皮腔对焦、光圈。支持拖动滚轮、粗精切换、Shift 精调、步进和直接输入 |
-| 建筑竖线会聚与重新构图 | 「巴黎 · 奥斯曼街角」中调平后背，再升高前组。移动观察机位可环绕机构 |
-| 离焦与纹理精度 | 选择 90、150 或 210 mm 镜头，在 2×/4× 下拖动放大镜。用「清晰度参照」观察同一机位的镜心光线图像 |
-| 旋转后背与取景范围 | 「横幅 / 竖幅」切换 120 × 96 mm 与 96 × 120 mm。厘米刻线、6×9 角标与中心十字随放大镜移动 |
-| 输出一张照片 | 「印样」导出带拍摄参数的完整正像 PNG。「接片」记录两次有重叠的后组横移取景并拼合 |
+| [科德角 · 海岸救生站](https://alicemarskov.github.io/obscura-view-camera/?scene=coast-station) | 用 150 mm 保持后背竖直，升高前组，把塔尖和红门一起拍进画面。切到 210 mm 机位，细看檐影里的雪松木瓦。 |
+| [修灯铺](https://alicemarskov.github.io/obscura-view-camera/?scene=lamp-workshop) | 用 210 mm 放大黄铜滚花，沿瓷口扫到台布。全开时微调皮腔，再收到 f/32，看瓷座脚边还有几根纱线清楚。 |
+| [货场地磅房](https://alicemarskov.github.io/obscura-view-camera/?scene=weighbridge) | 用 90 mm 从室内望向货场。换到「210 mm · 秤梁与磅单」，钉住刻线，再把放大镜拖到纸面，比较两处的焦点。 |
 
-**离线使用。** 从发布页下载 `Obscura-4x5-v0.2.0.html`，在支持 WebGL 2 的桌面浏览器中打开。场景、纹理、光路校准台和许可信息都在这一份文件里。手机可直接使用上方在线版。应用界面采用简体中文，保留物理刻度和镜头单位。[操作细节、光学推导与实验](docs/optics.zh-CN.md)
+### 打开与取景
 
-## English guide
+- **电脑。** 在线打开即可使用。要在没有网络的地方拍摄，下载 ZIP，解压后双击「暗箱-大画幅取景台.html」，用支持 WebGL 2 的浏览器打开。也可在发布页直接下载单个 HTML。三处场景、双语手册、校准台和全部运行素材均在文件内。[正式发布页](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/v1.0.0)
+- **手机版试用。** 建议从在线版进入。竖屏时，顶部可切换「毛玻璃」与「机位」，下方滚轮可用手指粗调或精调。当前验证使用桌面浏览器的手机模拟，真机兼容性尚待验证。
+- **第一次调焦。** 需要辨认物体时可切到「正像」，点「全开对焦」，在 2× 或 4× 下拖动画面寻找细节，同时微调皮腔。关掉「全开对焦」检查工作光圈下的景深。「印样」可把完整画面和拍摄参数存为 PNG。
+- **换镜与换机位。** 顶部的镜头选择保留脚架位置。「拍摄机位」会一并恢复镜头和相机设置，修灯铺的「套用取景」则在同一脚架上改变构图。
 
-**Try a two-point focus.** Choose 银盐工作间 (silver-gelatin workshop) and the 150 mm lens. Start with the plate carton. Press 正像 for an upright image. Magnify the carton label to 2×, pin point A with 钉住 A, then drag the loupe to the nearer bottle label. Enable 峰值 (focus peaking). Adjust 前组 → 俯仰 (front tilt) and 皮腔 (bellows extension) alternately. Both views follow the same focus and aperture settings. Turn off 全开对焦 (focus wide open) to preview your working aperture.
+[桌面界面](docs/images/desktop.webp) · [手机竖屏](docs/images/mobile.webp) · [三支镜头的九张样片](docs/images/nine-frames.webp)
 
-**Read the construction.** Switch to 机位 (observer), select 光路侧视 (side view) or 俯视 (top view) and turn on 景深 (depth of field). The near solid line and far dashed line trace the 0.10 mm blur criterion through the centre of the film in that section. Stop down the lens to widen the acceptable region. 光学平面 draws the focus plane and marks its intersection with visible surfaces. The hinge line lies in the front focal plane. The Scheimpflug line is common to the extended lens, film and subject focus planes.
+### 模型与开发
 
-| Control | What it changes |
-| --- | --- |
-| 前组 / 后组 — Front / rear standard | Independent rise/fall, shift, tilt and swing |
-| 皮腔 / 整机 — Bellows / body | Extension changes focus. Pitch/yaw rotates the camera on its support. Orbiting the observer changes the external view |
-| 全开对焦 / 正像 / 网格 | Open the aperture for focusing, rotate the inverted image for viewing, or overlay centimetre rulings |
-| 1× / 2× / 4× | Full frame or a movable loupe. 清晰度参照 uses centre-pupil rendering to check the available scene detail |
-| 横幅 / 竖幅 · 印样 · 接片 | Rotate the film holder, save a full-frame contact proof, or stitch two overlapping rear-shift exposures |
+采用理想薄透镜和有限孔径。可独立调节前后组的俯仰、摆动与移轴，旋转后背，观察沙姆交线、焦平面、景深及像圈，或横移后组做两张接片。景深按片上 0.10 mm 容许弥散圈计算，未模拟镜头像差和衍射。[模型、公式与验证](docs/optics.zh-CN.md)
 
-**Scenes.** Photograph a constructed Parisian bookshop with converging window columns, a silver-gelatin workshop with near and far labels, or a conservatory with leaves, flowers and an instrument dial. The three teaching lenses have nominal focal lengths of 90, 150 and 210 mm. Desktop landscape and portrait phone layouts share the same controls. The interface is in Simplified Chinese. The downloadable HTML runs offline in a WebGL 2 browser.
-
-## 光学模型 / Optical model
-
-接触印样以实际孔径重新采样，成像长边至少为 1200 像素。缩小取景窗或切到手机时，下载的照片仍可保留远处的细部。磨砂纹、刻线、焦点辅助和 A 点小窗只出现在取景屏上。
-
-Contact proofs use a full-gate exposure with a minimum long edge of 1200 pixels. A narrow phone preview can still produce a detailed print. Grain on the ground glass, etched lines, peaking and the auxiliary loupe belong to the viewing screen.
-
-长度采用毫米。薄透镜的镜心为 L，片心为 B，n、m 分别为镜头板和片面朝后的单位法向。设置 d = m·(B − L)，则物方绝对合焦面满足 **(f m − d n)·(P − L) = f d**。在两组平行、皮腔 174 mm、焦距 150 mm 时，物距为 1087.5 mm，可在光路校准台复算。
-
-The millimetre-based kernel uses an ideal paraxial thin lens. With parallel standards and image distance v, it recovers **1/f = 1/u + 1/v**. With tilted standards the focus plane obeys the equation above. Photographic rendering integrates radiance over the pupil. Stopped-down highlights use an equal-area seven-blade aperture. The teaching depth contours use a nominal circular pupil and the largest diameter across twelve opposed rim pairs. The model includes relative oblique illumination, bellows extension and a nominal image circle. Lens aberrations, diffraction, mechanical collisions and measured film sensitometry are outside its scope. [Optics and validation notes](docs/optics.zh-CN.md) · [Merklinger, *Principles of View Camera Focus*](https://lensnotes.com/articles/principles-of-view-camera-focus/)
-
-## 本地开发 / Development
-
-使用 Node.js 24。Windows PowerShell 也可用 `npm.cmd`。Run the following from the repository root with Node.js 24.
+开发使用 Node.js 24 和 npm。离线打包还需 Python 3。安装依赖后，运行以下命令。
 
 ```sh
 npm ci
@@ -62,29 +33,6 @@ npm test
 npm run dev
 ```
 
-打开本地实验台或校准台。Open the local workbench or the lens calibration screen. [Workbench](http://127.0.0.1:5173/) · [Calibration](http://127.0.0.1:5173/calibration.html)
+开发预览在 http://127.0.0.1:5173/ 。`npm run build` 生成可静态托管的网页，`npm run package:offline` 生成并核对 HTML 与 ZIP。两种版本共用同一份场景资产清单。
 
-```sh
-npm run build
-npm run build:offline
-node verification/release-file.mjs
-```
-
-`npm run build` 生成可静态托管的 `dist/`。离线构建生成 `dist/暗箱-大画幅取景台.html`。发布检查核对嵌入素材、许可及 18 MB 文件预算。The web build produces a static directory. The offline build also embeds all runtime imagery and scripts in one HTML file. To reproduce the browser checks locally, install Microsoft Edge and run the following from the repository root.
-
-```sh
-node verification/focus-contour.mjs
-node verification/depth-guides.mjs
-node verification/standalone.mjs "dist/暗箱-大画幅取景台.html"
-```
-
-| 代码位置 / Source | 职责 / Responsibility |
-| --- | --- |
-| `src/optics.ts`, `src/depth-geometry.ts`, `src/focus-slice.ts` | 独立光学模型、景深与裁切 / projection, pupil rays, depth bounds and clipping |
-| `src/ground-glass.ts`, `src/focus-feedback.ts` | 毛玻璃与放大镜 / sensor sampling, pupil integration, loupe and peaking |
-| `src/scenes/`, `src/equipment.ts`, `src/bench.ts` | 实景、镜头与机位 / scene geometry, equipment, camera mechanism and observer |
-| `test/`, `verification/` | 数学回归与实机浏览器验收 / mathematical regressions and browser checks |
-
-## 许可与来源 / License and credits
-
-原创程序代码采用 MIT 许可。项目制作的图像、外部天空、依赖库分别列有来源。Original software is MIT licensed. The sky is a CC0 photograph from Poly Haven. Scene illustrations and other dependencies have separate credits. [MIT license](LICENSE) · [Scene assets and attribution](ASSETS.md) · [更新记录 / Changelog](CHANGELOG.md)
+原创程序代码采用 MIT 许可。科德角天空所用的摄影素材来自 Poly Haven，采用 CC0。项目图像、烘焙数据和第三方程序的来源见资产说明。[MIT 许可](LICENSE) · [资产来源](ASSETS.md) · [更新记录](CHANGELOG.md)

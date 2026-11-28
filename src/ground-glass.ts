@@ -158,6 +158,10 @@ const displayFragment = `
     return mix(mix(hash(cell),hash(cell+vec2(1.,0.)),t.x),
                mix(hash(cell+vec2(0.,1.)),hash(cell+1.),t.x),t.y)-.5;
   }
+  float bayer2(vec2 pixel) {
+    vec2 b=mod(pixel,2.);
+    return 2.*abs(b.x-b.y)+b.y;
+  }
   vec3 radiance(vec2 at) {
     vec4 sum=texture2D(source,at);
     vec3 c=sum.rgb/max(sum.a,1e-7);
@@ -207,6 +211,11 @@ const displayFragment = `
       gl_FragColor.rgb*=1.+(.057*coarse+.023*fine)*smoothstep(.008,.15,y);
     }
     if(peaking>0.) gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(1.,.29,.19),texture2D(preview,sampleAt).a*.84*coverage);
+    // Distribute the final 8-bit rounding over a fixed 4x4 pixel cell. This
+    // operates in display codes and does not perturb the radiance or focus.
+    vec2 pixel=floor(gl_FragCoord.xy);
+    float threshold=(4.*bayer2(pixel)+bayer2(floor(pixel*.5))+.5)/16.;
+    gl_FragColor.rgb+=(threshold-.5)/255.;
   }`
 
 type Exposure = {average: T.WebGLRenderTarget; preview: T.WebGLRenderTarget; count: number}
@@ -214,6 +223,10 @@ type FocusPin = {canvas:HTMLCanvasElement; ctx:CanvasRenderingContext2D; center:
   sample:T.WebGLRenderTarget; exposure:Exposure; dirty:boolean}
 // Symmetric 2×2 quadrature of the sensor pixel for the zero-pupil reference.
 const referenceOffsets = [[-.25,-.25],[.25,.25],[-.25,.25],[.25,-.25]] as const
+
+export function createViewRenderer(canvas:HTMLCanvasElement){
+  return new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false})
+}
 
 export class GroundGlass {
   readonly renderer: T.WebGLRenderer
@@ -240,12 +253,15 @@ export class GroundGlass {
   private generation = 0
   private printNumber = 0
   private closed = false
+  private contextLost = false
+  private observerBuffer = false
   private tick = 0
   private cssWidth = 0
   private peaking = false
   private lastPan = -Infinity
   private panDisplayed = false
   private readonly floating: boolean
+  private readonly radianceTarget: T.RenderTargetOptions
   private textured = false
   private blades = 0
   private wideOpen = Infinity
@@ -255,28 +271,33 @@ export class GroundGlass {
   private batchLimit = 2
   private readonly maxBatch = matchMedia('(pointer:coarse)').matches ? 4 : 8
 
-  constructor(canvas: HTMLCanvasElement, initial: Rig) {
+  constructor(canvas: HTMLCanvasElement, initial: Rig, renderer=createViewRenderer(canvas)) {
     this.state = initial
     this.fullContext = this.fullCanvas.getContext('2d', {alpha: false})!
-    this.renderer = new T.WebGLRenderer({canvas, antialias: true, preserveDrawingBuffer: true, alpha: false})
+    this.renderer = renderer
     this.renderer.shadowMap.enabled = true
     this.renderer.shadowMap.type = T.PCFShadowMap
     this.renderer.shadowMap.autoUpdate = false
     this.renderer.shadowMap.needsUpdate = true
     this.renderer.toneMapping = T.AgXToneMapping
-    this.floating = this.renderer.extensions.has('EXT_color_buffer_float')
-    const type = this.floating ? T.HalfFloatType : T.UnsignedByteType
+    this.floating = this.renderer.extensions.has('EXT_color_buffer_float') ||
+      this.renderer.extensions.has('EXT_color_buffer_half_float')
+    // WebGL2 sRGB attachments encode writes and decode texture reads in
+    // hardware. Even without float targets, lens integration stays linear
+    // while dark samples have more than the first few linear-byte codes.
+    this.radianceTarget = this.floating ? {type:T.HalfFloatType} :
+      {type:T.UnsignedByteType,colorSpace:T.SRGBColorSpace}
     const exposure = (): Exposure => ({
-      average: new T.WebGLRenderTarget(1, 1, {type, depthBuffer: false}),
-      preview: new T.WebGLRenderTarget(1, 1, {type, depthBuffer: false}), count: 0
+      average: new T.WebGLRenderTarget(1, 1, {...this.radianceTarget, depthBuffer: false}),
+      preview: new T.WebGLRenderTarget(1, 1, {...this.radianceTarget, depthBuffer: false}), count: 0
     })
     this.full = exposure()
     this.crop = exposure()
     // A sharp reference has no blur estimate. One lazy target suffices, and
     // the completed finite-aperture exposure remains available for an A/B.
-    const referenceTarget = new T.WebGLRenderTarget(1, 1, {type, depthBuffer:false})
+    const referenceTarget = new T.WebGLRenderTarget(1, 1, {...this.radianceTarget, depthBuffer:false})
     this.reference = {average:referenceTarget,preview:referenceTarget,count:0}
-    this.sample = new T.WebGLRenderTarget(1, 1, {type, depthTexture: new T.DepthTexture(1, 1)})
+    this.sample = new T.WebGLRenderTarget(1, 1, {...this.radianceTarget, depthTexture: new T.DepthTexture(1, 1)})
     // Integrate radiance and its valid pupil coverage with the same weights.
     // A singular PBR sample must not poison a whole exposure or darken it.
     this.blend = new T.ShaderMaterial({
@@ -318,6 +339,28 @@ export class GroundGlass {
     this.quad.frustumCulled = false
     this.quadScene.add(this.quad)
     this.setState(initial)
+    canvas.addEventListener('webglcontextlost',this.onContextLost)
+    canvas.addEventListener('webglcontextrestored',this.onContextRestored)
+    if(renderer.getContext().isContextLost())this.onContextLost()
+  }
+
+  private onContextLost = () => {
+    this.contextLost = true
+    // The aperture samples were accumulated in GPU targets. Keep the film
+    // window and the pin, but no sample from those targets survives a loss.
+    this.setState(this.state)
+    this.renderer.domElement.dataset.samples = '0'
+    if(this.pin){
+      this.pin.dirty = true
+      this.pin.canvas.dataset.samples = '0'
+    }
+  }
+
+  private onContextRestored = () => {
+    this.contextLost = false
+    this.renderer.setRenderTarget(null)
+    this.resumeFilmDisplay()
+    this.renderer.shadowMap.needsUpdate = true
   }
 
   setAppearance(stock:FilmStock = neutralStock, textured = false) {
@@ -391,14 +434,15 @@ export class GroundGlass {
     if(!ctx) return
     // The secondary field is a square cut from the same magnification as B.
     // Its own depth and pupil integrals keep it live even while B is panned.
-    const edge=192, type=this.floating ? T.HalfFloatType : T.UnsignedByteType
-    const target=()=>new T.WebGLRenderTarget(edge,edge,{type,depthBuffer:false})
-    const sample=new T.WebGLRenderTarget(edge,edge,{type,depthTexture:new T.DepthTexture(edge,edge)})
+    const edge=192
+    const target=()=>new T.WebGLRenderTarget(edge,edge,{...this.radianceTarget,depthBuffer:false})
+    const sample=new T.WebGLRenderTarget(edge,edge,{...this.radianceTarget,depthTexture:new T.DepthTexture(edge,edge)})
     canvas.width=canvas.height=edge
     this.pin={canvas,ctx,center:{...center},zoom,sample,exposure:{average:target(),preview:target(),count:0},dirty:true}
   }
 
   resize(w: number) {
+    this.resumeFilmDisplay()
     this.cssWidth = w
     // Match the display density up to the render budget. Large desktop screens
     // can resolve the lens' actual crop without allocating large mobile buffers.
@@ -439,8 +483,16 @@ export class GroundGlass {
     return Math.min(192, Math.ceil(Math.max(64 * Math.sqrt(zoom), diameterPx * 2)))
   }
 
+  prepareMaterials(scene:T.Scene) {
+    const target=this.renderer.getRenderTarget()
+    this.renderer.setRenderTarget(this.sample)
+    try{this.renderer.compile(scene,this.opticalCamera)}finally{this.renderer.setRenderTarget(target)}
+  }
+
+  get available() {return !this.closed&&!this.contextLost}
+
   get pending() {
-    return !this.closed && (this.renderer.domElement.dataset.converged !== 'true' ||
+    return this.available && (this.renderer.domElement.dataset.converged !== 'true' ||
       !!this.pin && (this.pin.exposure.count < 48 || this.pin.dirty))
   }
 
@@ -530,6 +582,7 @@ export class GroundGlass {
   }
 
   private advance(scene:T.Scene, exposure:Exposure, w:FilmWindow, goal:number, started:number, sample=this.sample) {
+    this.resumeFilmDisplay()
     // CPU submission can finish before the GPU. Combine a hard cap and wall
     // budget with recent presentation intervals for backpressure. Never block
     // waiting for the GPU, and return the first interactive preview immediately.
@@ -582,6 +635,8 @@ export class GroundGlass {
   }
 
   async captureFullFrame(scene: T.Scene, check?:()=>void) {
+    if(this.contextLost)throw new Error('取景画面正在恢复。')
+    this.resumeFilmDisplay()
     const generation = this.generation, w = filmWindow(this.state, 1), goal = this.goal(1)
     while (this.full.count < goal) {
       check?.()
@@ -608,19 +663,70 @@ export class GroundGlass {
     } else this.show(this.full,filmWindow(this.state,1),this.peaking)
   }
 
+  /** Borrow only the default framebuffer. The full, loupe, pin and print
+   * integrations stay in their own targets and keep their sample counts. */
+  drawObserverView(scene:T.Scene,camera:T.Camera,output:HTMLCanvasElement,density:number,filmVisible:boolean,exposure:number,section:boolean) {
+    const renderer=this.renderer,source=renderer.domElement
+    if(filmVisible)this.resumeFilmDisplay()
+    const ctx=output.getContext('2d',{alpha:false})
+    if(!ctx)throw new Error('无法显示机位观察画面。')
+    const w=output.width,h=output.height,oldW=source.width,oldH=source.height
+    const resize=density!==1||w>oldW||h>oldH
+    const tone=renderer.toneMapping,filmExposure=renderer.toneMappingExposure,clear=renderer.autoClear,target=renderer.getRenderTarget()
+    renderer.setRenderTarget(null)
+    try {
+      // Keep the observer's pixel density for lines, points and glass.
+      if(!filmVisible){
+        if(!this.observerBuffer||source.width!==w||source.height!==h)
+          renderer.setDrawingBufferSize(output.clientWidth,output.clientHeight,density)
+        this.observerBuffer=true
+      }else if(resize)renderer.setDrawingBufferSize(output.clientWidth,output.clientHeight,density)
+      // setViewport rounds to device pixels, but restoring a shadow or glass
+      // target floors the very same dimensions. Use the actual integer canvas
+      // size so a redraw cannot move the model by a fraction of a pixel.
+      // A quarter pixel is inside the interval both methods map to the same
+      // integer, even when a browser zoom such as 110% isn't exactly binary.
+      const viewWidth=(w+.25)/density,viewHeight=(h+.25)/density
+      renderer.setViewport(0,0,viewWidth,viewHeight)
+      renderer.setScissor(0,0,viewWidth,viewHeight);renderer.setScissorTest(true)
+      renderer.autoClear=true;renderer.toneMapping=T.AgXToneMapping
+      renderer.toneMappingExposure=exposure;renderer.localClippingEnabled=section
+      renderer.render(scene,camera)
+      ctx.globalCompositeOperation='copy'
+      ctx.drawImage(source,0,source.height-h,w,h,0,0,w,h)
+    } finally {
+      renderer.localClippingEnabled=false;renderer.toneMapping=tone;renderer.toneMappingExposure=filmExposure
+      renderer.setScissorTest(false)
+      if(filmVisible){
+        if(resize)renderer.setDrawingBufferSize(oldW,oldH,1)
+        else renderer.setViewport(0,0,oldW,oldH)
+        if(this.full.count||this.crop.count||this.reference.count)this.restoreView()
+      }
+      renderer.autoClear=clear
+      renderer.setRenderTarget(target)
+    }
+  }
+
+  resumeFilmDisplay(){
+    if(!this.observerBuffer)return
+    this.observerBuffer=false
+    this.renderer.setDrawingBufferSize(this.sample.width,this.sample.height,1)
+    if(this.full.count||this.crop.count||this.reference.count)this.restoreView()
+  }
+
   async capturePrint(scene:T.Scene, signal?:AbortSignal) {
     const generation=this.generation, number=++this.printNumber
     const check=()=>{
-      if(signal?.aborted || this.closed || number!==this.printNumber || generation!==this.generation)
+      if(signal?.aborted || this.closed || this.contextLost || number!==this.printNumber || generation!==this.generation)
         throw new DOMException('Print exposure cancelled','AbortError')
     }
     check()
+    this.resumeFilmDisplay()
     if(Math.max(this.sample.width,this.sample.height)>=1200) return this.captureFullFrame(scene,check)
     const w=filmWindow(this.state,1), scale=1200/Math.max(w.width,w.height)
     const width=Math.round(w.width*scale),height=Math.round(w.height*scale)
-    const type=this.floating?T.HalfFloatType:T.UnsignedByteType
-    const sample=new T.WebGLRenderTarget(width,height,{type,depthTexture:new T.DepthTexture(width,height)})
-    const average=new T.WebGLRenderTarget(width,height,{type,depthBuffer:false})
+    const sample=new T.WebGLRenderTarget(width,height,{...this.radianceTarget,depthTexture:new T.DepthTexture(width,height)})
+    const average=new T.WebGLRenderTarget(width,height,{...this.radianceTarget,depthBuffer:false})
     const exposure={average,preview:average,count:0},goal=this.goal(1,width)
     try {
       // Reproject the whole gate into print pixels. The displayed window, its
@@ -652,6 +758,8 @@ export class GroundGlass {
 
   dispose() {
     this.closed = true
+    this.renderer.domElement.removeEventListener('webglcontextlost',this.onContextLost)
+    this.renderer.domElement.removeEventListener('webglcontextrestored',this.onContextRestored)
     this.setFocusPin(null)
     this.quad.geometry.dispose()
     this.blend.dispose()

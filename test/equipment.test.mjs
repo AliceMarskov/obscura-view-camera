@@ -1,6 +1,8 @@
+import {historicalRig} from './historical-stations.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sceneRig, swapLens, extensionLimits, lensById} from '../src/equipment.ts'
+import {sceneRig, lampRig, swapLens, extensionLimits, lensById} from '../src/equipment.ts'
+import {lampFramings} from '../src/scenes/lamp-workshop.ts'
 import {createScenePreset,scenePresets} from '../src/scenes.ts'
 import {add, axisFocus, dot, frames, initial, mul, project, sub} from '../src/optics.ts'
 import {focusFeedback} from '../src/focus-feedback.ts'
@@ -33,7 +35,7 @@ test('changing a lens keeps an attainable axial conjugate with independent obliq
 })
 
 test('lens exchange respects the teaching lenses’ bellows limits, image circles and available stops', () => {
-  const original = sceneRig('architecture')
+  const original = historicalRig('architecture')
   original.extension = original.focal
   original.aperture = 45
   for (const [id, focal, maximum, circle] of [
@@ -55,25 +57,40 @@ test('lens exchange respects the teaching lenses’ bellows limits, image circle
   assert.equal(swapLens(wide, 'long210').extension, 355)
 })
 
-test('each scene focuses an actual middle surface; wide lenses retain distant depth while close-ups isolate subjects', () => {
+test('each scene focuses its intended physical surface on entry', () => {
   for (const {id} of scenePresets) {
     const {spec, targets} = createScenePreset(id)
     const rig = sceneRig(id), {lens} = frames(rig)
-    const measuredDistance = -dot(lens.n, sub(targets.cylinder, lens.o))
+    const focusKey = spec.focusTarget??'cylinder'
+    const measuredDistance = -dot(lens.n, sub(targets[focusKey], lens.o))
     near(measuredDistance, spec.focusDistance, 1e-6)
     near(rig.extension, rig.focal * measuredDistance / (measuredDistance - rig.focal), .005000001)
-    const middle = focusFeedback(rig, targets.cylinder)
+    const middle = focusFeedback(rig, targets[focusKey])
     assert.equal(middle.status, 'inside', id)
     assert.ok(middle.diameter < .01, id + ' middle probe')
-    assert.equal(focusFeedback(rig,targets.sphere).status,'outside',id)
+    if(focusKey!=='sphere')assert.equal(focusFeedback(rig,targets.sphere).status,id==='weighbridge'?'inside':'outside',id)
     const far=focusFeedback(rig,targets.arch)
-    assert.equal(far.status,id==='architecture'?'inside':'outside',id)
+    if(id!=='lamp-workshop')assert.equal(far.status,['architecture','coast-station','skylight-gallery','weighbridge'].includes(id)?'inside':'outside',id)
     assert.ok(far.diameter>middle.diameter,id)
   }
 })
 
+test('lamp compositions aim the tripod, focus the designated surface and stay within camera travel',()=>{
+  for(const [lensId,framing] of Object.entries(lampFramings)){
+    const r=lampRig(lensId),{lens,film}=frames(r),aim=project(framing.aim??framing.point,lens,film)
+    assert.ok(Math.abs(r.pitch)<=20&&Math.abs(r.yaw)<=25)
+    assert.ok(Math.abs(aim.x)<.6&&Math.abs(aim.y)<.6,'the dial angles frame the intended point')
+    const focus=focusFeedback(r,framing.point)
+    assert.equal(focus.status,'inside')
+    assert.ok(focus.diameter<.01)
+    const [min,max]=extensionLimits(r.focal)
+    assert.ok(r.extension>min&&r.extension<max)
+  }
+  assert.deepEqual(lampRig('long210'),sceneRig('lamp-workshop'))
+})
+
 test('on the boulevard 19° upwards narrows the top by over 18%; a level back and front rise retain the centre and correct the verticals',()=>{
-  const rig=sceneRig('architecture')
+  const rig=historicalRig('architecture')
   function facade(){
     const {lens,film}=frames(rig)
     const width=y=>project([-5200,y,-22000],lens,film).x-project([5200,y,-22000],lens,film).x

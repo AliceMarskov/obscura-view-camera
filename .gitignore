@@ -3,4 +3,5 @@ dist/
 .preview/
 .qa-profile/
 .npm-cache/
+__pycache__/
 *.log

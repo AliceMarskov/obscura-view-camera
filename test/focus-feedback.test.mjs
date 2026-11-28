@@ -1,9 +1,12 @@
+import {historicalRig} from './historical-stations.mjs'
+import {architecture} from '../src/scenes/architecture.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Group,Mesh,MeshBasicMaterial,PlaneGeometry,Vector3} from 'three'
-import {initial, frames, objectRay, coverage, sub} from '../src/optics.ts'
+import {Group,Mesh,MeshBasicMaterial,PlaneGeometry,Vector3,Texture} from 'three'
+import {initial,frames,objectRay,coverage,project,sub} from '../src/optics.ts'
 import {filmWindow, filmToScreen, screenToFilm, focusFeedback, panFilmWindow, relativeIllumination} from '../src/focus-feedback.ts'
 import {pupilCamera, pupilSample} from '../src/ground-glass.ts'
+import {readFile} from 'node:fs/promises'
 
 test('seven-blade iris preserves f-number and samples equal areas across every triangle',()=>{
   const blades=7, sector=2*Math.PI/blades, radius=Math.sqrt(sector/Math.sin(sector))
@@ -27,7 +30,8 @@ test('seven-blade iris preserves f-number and samples equal areas across every t
   assert.ok(Math.hypot(xMean,yMean)<.002)
 })
 import {createScenePreset,scenePresets} from '../src/scenes.ts'
-import {sceneRig} from '../src/equipment.ts'
+import {sceneRig,stationRig,weighbridgeExtraRig} from '../src/equipment.ts'
+import {officeModelLoader,weighbridgeDesk,weighbridgeFramings} from '../src/scenes/weighbridge.ts'
 import {ProbeSurfaces} from '../src/probe-surfaces.ts'
 
 const near = (a,b,epsilon=1e-8) => assert.ok(Math.abs(a-b)<epsilon, `${a} versus ${b}`)
@@ -164,32 +168,51 @@ test('the aperture integral samples a filled, centered equal-area disk, without 
   assert.ok(new Set(points.map(p=>radius(p).toFixed(3))).size>100)
 })
 
-test('default rays reach the photographed subjects, room ceiling, greenhouse ridge or open street sky',()=>{
+test('default rays reach all three photographed targets and respect enclosed ceilings or open sky',async()=>{
   for(const spec of scenePresets){
     const {group,targets}=createScenePreset(spec.id)
+    if(spec.id==='weighbridge'){
+      // Load the shipping triangles and transparent window. Headless picking
+      // needs no image decoder, but keeps the same materials and transforms.
+      const data=await readFile(new URL('../public/scenery/weighbridge.glb',import.meta.url))
+      const loader=await officeModelLoader()
+      loader.register(()=>({name:'EXT_texture_webp',loadTexture:async()=>new Texture()}))
+      const {scene}=await loader.parseAsync(data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),'')
+      scene.scale.multiplyScalar(1000);group.add(scene)
+    }
     const surfaces=new ProbeSurfaces(group.clone(true))
     const eye=frames(sceneRig(spec.id)).lens.o
     for(const [key,point] of Object.entries(targets)){
       assert.equal(surfaces.occluded(key,eye,point),false)
-      if(spec.id!=='architecture'){
-        const hit=surfaces.pick(eye,sub(point,eye))
-        assert.ok(hit&&Math.hypot(...sub(hit,point))<1,`${spec.id} ${key} must lie on its photographed surface`)
-      }
+      const hit=surfaces.pick(eye,sub(point,eye))
+      assert.ok(hit&&Math.hypot(...sub(hit,point))<1,`${spec.id} ${key} must lie on its photographed surface`)
     }
     const above=surfaces.pick(eye,[0,1,0])
-    if(spec.id==='still-life'){
-      assert.ok(above&&above[1]-eye[1]>2100&&above[1]-eye[1]<2200,'ceiling clearance at the workshop station')
-      assert.equal(surfaces.pick(eye,[0,0,1]),null,'the open back of the cutaway room')
-    }else if(spec.id==='greenhouse'){
-      assert.ok(above,'steel ridge above the greenhouse station')
-      near(above[1]-eye[1],2642,1)
-    }else assert.equal(above,null,'open sky above the street')
+    if(spec.id==='lamp-workshop'){
+      assert.ok(above,'the repair shop ceiling returns window light and intercepts an upward ray')
+      near(above[1],965,.01)
+    }else if(spec.id==='weighbridge'){
+      assert.ok(above,'wide tripod is inside the continuous office under the plaster ceiling')
+      near(above[1],2770,1)
+      // Independent Blender projections on the 120 × 96 mm film gate, with
+      // actual front rise and focus extension at each accepted composition.
+      for(const [id,u,v] of [['wide90',.445423,.565103],['standard150',.664936,.481738],['long210',.261664,.309816],['desk210',.159928,.322776]]){
+        const r=id==='desk210'?weighbridgeExtraRig(id):stationRig(weighbridgeFramings,id)
+        const {lens,film}=frames(r)
+        const {point}=id==='desk210'?weighbridgeDesk:weighbridgeFramings[id]
+        const hit=surfaces.pick(lens.o,sub(point,lens.o))
+        assert.ok(hit&&Math.hypot(...sub(hit,point))<1,id+' photographed surface')
+        const uv=filmToScreen(filmWindow(r,1),project(point,lens,film))
+        near(uv.x,u,.0005);near(uv.y,v,.0005)
+        assert.ok(focusFeedback(r,point).diameter<.01)
+      }
+    }else assert.equal(above,null,'open coastal sky')
   }
 })
 
 test('front shift can occlude the measured twenty-metre facade behind the four-metre streetlamp',()=>{
-  const {group}=createScenePreset('architecture'),surfaces=new ProbeSurfaces(group)
-  const r=sceneRig('architecture'),a=frames(r).lens.o
+  const surfaces=new ProbeSurfaces(architecture())
+  const r=historicalRig('architecture'),a=frames(r).lens.o
   const window=surfaces.pick(a,[-1946,825,-3950])
   assert.ok(window&&window[2]<-19000)
   assert.equal(surfaces.occluded('custom',a,window),false)

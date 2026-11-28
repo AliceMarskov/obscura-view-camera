@@ -1,5 +1,6 @@
 import {build,context} from 'esbuild'
-import {copyFile,cp,mkdir,readFile,readdir,unlink} from 'node:fs/promises'
+import {copyFile,mkdir,readFile,readdir,rename,unlink,writeFile} from 'node:fs/promises'
+import {sceneryAssets} from './scenery-assets.mjs'
 import path from 'node:path'
 
 const serve=process.argv.includes('--serve')
@@ -17,9 +18,28 @@ const options={
 
 async function copyStatic() {
   await mkdir(directory,{recursive:true})
-  await Promise.all(['index.html','calibration.html','public/aperture.svg','LICENSE','ASSETS.md'].map(file=>
+  await Promise.all(['index.html','calibration.html','public/aperture.svg','public/manual-scenes.webp','LICENSE','ASSETS.md'].map(file=>
     copyFile(file,path.join(directory,path.basename(file)))))
-  await cp('public/scenery',path.join(directory,'scenery'),{recursive:true})
+  await copyFile('node_modules/meshoptimizer/LICENSE.md',path.join(directory,'meshoptimizer-LICENSE.txt'))
+  const target=path.resolve(directory,'scenery')
+  await mkdir(target,{recursive:true})
+  await Promise.all(sceneryAssets.map(name=>copyFile(path.join('public/scenery',name),path.join(target,name))))
+  const inventory=path.join(directory,'.obscura-scenery.json')
+  const sourceNames=new Set(await readdir('public/scenery'))
+  try {
+    for(const name of JSON.parse(await readFile(inventory,'utf8')))sourceNames.add(name)
+  } catch(error) {if(error.code!=='ENOENT')throw error}
+  // Recognize the first two renamed members when upgrading older output
+  // directories which predate the generated inventory.
+  for(const name of ['lamp-object-light.webp','lamp-linen-yarn.webp'])sourceNames.add(name)
+  for(const entry of await readdir(target,{withFileTypes:true})){
+    // Windows also reports cloud-backed file entries as reparse points.
+    if((entry.isFile()||entry.isSymbolicLink())&&sourceNames.has(entry.name)&&!sceneryAssets.includes(entry.name))
+      await unlink(path.join(target,entry.name))
+  }
+  const staged=inventory+'.'+process.pid+'.tmp'
+  await writeFile(staged,JSON.stringify(sceneryAssets)+'\n')
+  await rename(staged,inventory)
 }
 
 // Old bundles predate output signatures. Follow their generated ESM imports
@@ -48,13 +68,18 @@ async function retireChunks(metafile,previous) {
   }
 }
 
+const workerOptions={entryPoints:['src/coast-field-worker.ts'],outfile:path.join(assetDir,'coast-field-worker.js'),
+  bundle:true,minify:true,format:'iife',platform:'browser',target:'es2022'}
 if(serve){
+  const worker=await context(workerOptions)
+  await worker.watch()
   await copyStatic()
   const ctx=await context(options)
   await ctx.watch()
   const server=await ctx.serve({servedir:directory,host:'127.0.0.1',port:5173})
   console.log('Optical workbench http://127.0.0.1:'+server.port+'/')
 }else{
+  await build(workerOptions)
   const previous=await previousChunks()
   const {metafile}=await build({...options,metafile:true,banner:{js:signature}})
   await copyStatic()

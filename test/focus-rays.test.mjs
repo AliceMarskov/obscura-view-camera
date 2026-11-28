@@ -1,15 +1,16 @@
+import {historicalRig,streetBounds} from './historical-stations.mjs'
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {sceneRig,sceneById,turnFilmBack} from '../src/equipment.ts'
+import {turnFilmBack} from '../src/equipment.ts'
 import {focusGuideBundles,traceFocusBundle} from '../src/focus-rays.ts'
 import {focusSlice} from '../src/focus-slice.ts'
 import {dot,frames,focusPlane,initial,length,project,pupilHit,sub} from '../src/optics.ts'
 
 const close=(a,b,eps=1e-6)=>assert.ok(Math.abs(a-b)<eps,`${a} ≠ ${b}`)
-const street=sceneById('architecture').bounds
+const street=streetBounds
 
 test('both diagram rim rays meet the actual tilted object plane and return to the same physical film sample',()=>{
-  const r=turnFilmBack(sceneRig('still-life'))
+  const r=turnFilmBack(historicalRig('still-life'))
   Object.assign(r.front,{tilt:8,swing:-2,rise:11})
   Object.assign(r.rear,{tilt:4,swing:2,shift:7})
   const {lens,film}=frames(r),plane=focusPlane(lens,film,r.focal)
@@ -49,7 +50,7 @@ test('parallel, virtual and positive out-of-range conjugates terminate on the di
 })
 
 test('Paris rear tilt keeps the central conjugate fixed and puts both off-axis markers on the visible focus slice through the sweep',()=>{
-  const r=sceneRig('architecture')
+  const r=historicalRig('architecture')
   let first,untilted
   for(let tilt=-18;tilt<=18;tilt+=.25){
     r.rear.tilt=tilt

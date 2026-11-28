@@ -1,0 +1,17 @@
+{
+  "tableWidth": 1460,
+  "tableDepth": 910,
+  "tableCenterZ": -872,
+  "sideDrop": 102,
+  "backDrop": 74,
+  "frontDrop": 108,
+  "tileWidth": 72,
+  "tileDepth": 64,
+  "warpEnds": 152,
+  "weftPicks": 128,
+  "reliefMm": 0.20,
+  "grainAngle": 12,
+  "socketX": 155.23,
+  "socketZ": -654.7,
+  "socketRadius": 35.7
+}

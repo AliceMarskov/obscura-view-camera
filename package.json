@@ -1,6 +1,6 @@
 {
   "name": "obscura-view-camera",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "An offline 4×5 view camera and geometric optics workbench",
   "license": "MIT",
   "repository": {"type": "git", "url": "https://github.com/AliceMarskov/obscura-view-camera.git"},
@@ -10,9 +10,12 @@
     "dev": "node build.mjs --serve",
     "build": "tsc --noEmit && node build.mjs",
     "build:offline": "tsc --noEmit && node build-standalone.mjs",
+    "package:offline": "npm run build:offline && node verification/release-file.mjs && python -X utf8 package-offline.py dist/暗箱-大画幅取景台.html && npm run audit:package",
+    "audit:package": "python -X utf8 verification/package-inventory.py dist/暗箱-大画幅取景台.html",
     "test": "node --experimental-strip-types --test test/*.test.mjs"
   },
   "dependencies": {
+    "meshoptimizer": "0.22.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "three": "^0.180.0",

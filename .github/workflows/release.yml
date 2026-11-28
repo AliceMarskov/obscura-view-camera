@@ -1,0 +1,38 @@
+name: Publish desktop release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.13.0
+          cache: npm
+      - name: Check version and verify both editions
+        run: |
+          test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+          npm ci
+          npm test
+          npm run build
+          npm run package:offline
+      - name: Publish verified downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          mkdir -p release
+          cp "dist/暗箱-大画幅取景台.html" "release/Obscura-4x5-$tag.html"
+          cp "dist/暗箱-大画幅取景台.zip" "release/Obscura-4x5-$tag.zip"
+          (cd release && sha256sum *.html *.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          gh release create "$tag" --verify-tag --draft --title "暗箱 · Obscura $tag" --notes-file "docs/releases/$tag.md"
+          gh release upload "$tag" release/*
+          gh release edit "$tag" --draft=false --latest

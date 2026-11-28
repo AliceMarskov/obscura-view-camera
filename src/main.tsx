@@ -2,23 +2,32 @@ import {useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerE
 import {createRoot} from 'react-dom/client'
 import {Aperture, BookOpen, Box, Check, ChevronDown, Focus, Frame, GalleryHorizontalEnd, Grid2X2, Maximize2, Minus, Mountain, Plus, RotateCcw, RectangleHorizontal, RectangleVertical, Scan, Waves, Image as PrintIcon, Pin, X, Volume2, VolumeX} from 'lucide-react'
 import {Bench, type Layers, type Standard, type View} from './bench'
+import {createViewRenderer} from './ground-glass'
+import {coastTerrainReady,prepareCoastTerrain} from './coast-terrain'
+import type {CoastOpening} from './scenes/coast'
 import {scenePresets, lensPresets, type SceneId, type LensId} from './scenes'
-import {onSceneryReady} from './scenes/photographic'
-import {sceneRig, swapLens, extensionLimits, clampStep, lensFor, turnFilmBack, movementStep} from './equipment'
+import {onSceneryReady,sceneryIsReady} from './scenes/photographic'
+import {sceneRig, rigForFraming, stationsFor, swapLens, extensionLimits, clampStep, lensById, lensFor, turnFilmBack, movementStep, type FramingId} from './equipment'
+import {coastDetails,isCoastDetail} from './scenes/coast-framing'
+import {castingStudy,previousDoorway,weighbridgeDesk} from './scenes/weighbridge'
+import {measureOfficeOpening} from './scenes/weighbridge-window-light'
 import {frames, focusPlane, signedAxisFocus, axisDepthOfField, coverage, cross, dot, length, type Movement, type Rig} from './optics'
 import {filmWindow, screenToFilm, panFilmWindow, type FilmPoint, type FilmWindow, type LoupeZoom} from './focus-feedback'
 import {InstrumentPanel, type ControlTab} from './InstrumentPanel'
 import {FieldManual} from './FieldManual'
 import {StitchPanel} from './StitchPanel'
 import {ScreenGrid} from './ScreenGrid'
-import {calibrationLink,currentScene,rememberScene,startsUpright,preference,rememberPreference} from './navigation'
+import {calibrationLink,entrySelection,rememberScene,startsUpright,preference,rememberPreference,waitingForAssetGroup,waitForAssetGroup} from './navigation'
 import {ContactProof} from './ContactProof'
 import {opticalLines} from './depth-geometry'
 import {soundEnabled,setSoundEnabled,mechanicalSound} from './sound'
 import './style.css'
 
-const requestedScene=currentScene()
-const startingScene:SceneId=scenePresets.find(scene=>scene.id===requestedScene)?.id??'architecture'
+const entry=entrySelection()
+const startingScene:SceneId=scenePresets.find(scene=>scene.id===entry.scene)?.id??'coast-station'
+if(startingScene==='weighbridge'&&document.documentElement.hasAttribute('data-office-study'))measureOfficeOpening()
+const startingFraming=startingScene==='coast-station'&&isCoastDetail(entry.shot)?entry.shot:undefined
+const startingDetail=startingFraming?coastDetails[startingFraming]:undefined
 const zero:FilmPoint={x:0,y:0}
 const viewNames:Record<View,string>={perspective:'环境全景',detail:'相机特写',side:'光路侧视',top:'俯视'}
 const meters=(v:number)=>Number.isFinite(v)?(v/1000).toFixed(v<10000?2:1):'∞'
@@ -26,24 +35,28 @@ type Drag={id:number; x:number; y:number; width:number; height:number; start:Fil
 
 function App(){
   const [sceneId,setSceneId]=useState<SceneId>(startingScene)
-  const [rig,setRig]=useState(()=>sceneRig(startingScene))
+  const [stationFraming,setStationFraming]=useState<FramingId|undefined>(startingFraming)
+  const [rig,setRig]=useState(()=>startingFraming?rigForFraming(startingScene,startingFraming):sceneRig(startingScene))
+  const stations=stationsFor(sceneId)
   const lens=lensFor(rig)
-  const [tab,setTab]=useState<ControlTab>('front'),[axis,setAxis]=useState<keyof Movement>('tilt')
+  const [tab,setTab]=useState<ControlTab>(startingDetail?.wideOpen?'body':'front'),[axis,setAxis]=useState<keyof Movement>('tilt')
   const [mechanismPick,setMechanismPick]=useState(0)
   const [view,setView]=useState<View>('perspective'),[layers,setLayers]=useState<Layers>({planes:true,rays:false,grid:true})
   const [largeStage,setLargeStage]=useState(false),[panel,setPanel]=useState<'help'|'stitch'|null>(null)
   const [loading,setLoading]=useState(true)
+  const [booting,setBooting]=useState(true)
   const [upright,setUpright]=useState(startsUpright),[grid,setGrid]=useState(false),[peaking,setPeaking]=useState(false)
   const [hint,setHint]=useState(()=>!startsUpright()&&!preference('seenInversion'))
   const [audible,setAudible]=useState(soundEnabled)
   const [proof,setProof]=useState<{exposure:Promise<string>;rig:Rig;scene:string;controller:AbortController}|null>(null)
   const [pin,setPin]=useState<{center:FilmPoint;zoom:LoupeZoom}|null>(null)
   const pinCanvas=useRef<HTMLCanvasElement>(null)
-  const [wideOpen,setWideOpen]=useState(false),[zoom,setZoom]=useState<LoupeZoom>(1)
+  const [wideOpen,setWideOpen]=useState(startingDetail?.wideOpen??false),[zoom,setZoom]=useState<LoupeZoom>(startingDetail?.zoom??1)
   const [sharpReference,setSharpReference]=useState(false)
-  const [center,setCenter]=useState<FilmPoint>(zero),[dragging,setDragging]=useState(false),[error,setError]=useState('')
+  const [center,setCenter]=useState<FilmPoint>(startingDetail?.center??zero),[dragging,setDragging]=useState(false),[error,setError]=useState('')
   const canvas=useRef<HTMLCanvasElement>(null),glass=useRef<HTMLCanvasElement>(null),tags=useRef<HTMLDivElement>(null)
   const bench=useRef<Bench|null>(null),drag=useRef<Drag|null>(null),activeAxis=useRef(axis)
+  const sceneRequest=useRef(0)
   activeAxis.current=axis
   const effective=useMemo(()=>wideOpen?{...rig,aperture:lens.apertures[0]}:rig,[rig,wideOpen,lens])
   const model=useMemo(()=>{
@@ -54,7 +67,7 @@ function App(){
     return {distance:signedAxisFocus(lens,film,effective.focal),depth:axisDepthOfField(effective),used,angle,lines:opticalLines(lens,film,effective.focal)}
   },[effective])
   const crop=filmWindow(rig,zoom,center)
-  const neutral=useMemo(()=>sceneRig(sceneId),[sceneId])
+  const neutral=useMemo(()=>stationFraming?rigForFraming(sceneId,stationFraming):sceneRig(sceneId),[sceneId,stationFraming])
   const resetExtension=neutral.focal===rig.focal?neutral.extension:swapLens(neutral,lens.id).extension
 
   function move(side:Standard,key:keyof Movement,value:number){
@@ -66,21 +79,41 @@ function App(){
     if(key==='aperture')setWideOpen(false)
   }
   useEffect(()=>{
-    const stopListening=onSceneryReady(()=>setLoading(false))
-    try{
-      const e=new Bench(canvas.current!,glass.current!,tags.current!,{
-        axis:()=>activeAxis.current,select:side=>{setTab(side);setMechanismPick(n=>n+1)},move,focus:v=>body('extension',v)
-      },startingScene)
-      bench.current=e
-      return ()=>{stopListening();e.dispose();bench.current=null}
-    }catch(err){stopListening();setLoading(false);setError('三维取景未能启动。请打开浏览器硬件加速后重新载入。');console.error(err)}
+    let active=true,renderer:ReturnType<typeof createViewRenderer>|undefined
+    const stopListening=onSceneryReady(()=>{if(bench.current)setLoading(false)})
+    function releaseRenderer(){renderer?.dispose();renderer=undefined}
+    async function open(){
+      try{
+        const coast:CoastOpening={}
+        await waitForAssetGroup(startingScene)
+        if(!active)return
+        if(startingScene==='coast-station'){
+          const terrain=prepareCoastTerrain(()=>active,coast)
+          renderer=createViewRenderer(glass.current!)
+          await terrain
+        }
+        if(!active)return
+        bench.current=new Bench(canvas.current!,glass.current!,tags.current!,{
+          axis:()=>activeAxis.current,select:side=>{setTab(side);setMechanismPick(n=>n+1)},move,focus:v=>body('extension',v),sceneError:setError
+        },startingScene,false,renderer?{renderer,coast}:undefined)
+        renderer=undefined // The bench now owns it.
+        setLoading(!sceneryIsReady())
+      }catch(err){
+        releaseRenderer()
+        if(!active)return
+        setLoading(false);setError('三维取景未能启动。请打开浏览器硬件加速后重新载入。');console.error(err)
+      }
+      if(active)setBooting(false)
+    }
+    void open()
+    return ()=>{active=false;stopListening();releaseRenderer();bench.current?.dispose();bench.current=null}
   },[])
-  useEffect(()=>{bench.current?.setRig(effective)},[effective])
-  useEffect(()=>{bench.current?.setLayers(layers)},[layers])
-  useEffect(()=>{bench.current?.setLoupe(zoom,center)},[zoom,center.x,center.y])
+  useEffect(()=>{bench.current?.setRig(effective)},[effective,booting])
+  useEffect(()=>{bench.current?.setLayers(layers)},[layers,booting])
+  useEffect(()=>{bench.current?.setLoupe(zoom,center)},[zoom,center.x,center.y,booting])
   useEffect(()=>{bench.current?.setPeaking(peaking)},[peaking])
   useEffect(()=>{bench.current?.setSharpReference(sharpReference)},[sharpReference])
-  useEffect(()=>{bench.current?.setFocusPin(pin?pinCanvas.current:null,pin?.center,pin?.zoom)},[pin])
+  useEffect(()=>{bench.current?.setFocusPin(pin?pinCanvas.current:null,pin?.center,pin?.zoom)},[pin,booting])
   useEffect(()=>{
     if(!hint||loading)return
     rememberPreference('seenInversion','1')
@@ -101,16 +134,34 @@ function App(){
     if(next===1){setSharpReference(false);setPin(null)}
     setZoom(next);setCenter(next===1?zero:filmWindow(rig,next,at))
   }
-  function changeScene(id:SceneId){
-    if(id===sceneId)return
-    setLoading(true)
+  async function changeScene(id:SceneId){
+    const request=++sceneRequest.current
+    if(id===sceneId){setLoading(!sceneryIsReady());return}
+    if(waitingForAssetGroup(id)||id==='coast-station'&&!coastTerrainReady()){
+      setLoading(true)
+      await waitForAssetGroup(id)
+      if(request!==sceneRequest.current||!bench.current)return
+      if(id==='coast-station')await prepareCoastTerrain(()=>request===sceneRequest.current&&!!bench.current)
+      if(request!==sceneRequest.current||!bench.current)return
+    }
+    if(bench.current)setError('')
     const next={...sceneRig(id),width:rig.width,height:rig.height}
     bench.current?.setScene(id,next);bench.current?.setView('perspective')
+    setLoading(!sceneryIsReady())
     setView('perspective');setSceneId(id);setRig(next);setWideOpen(false);magnify(1)
-    rememberScene(id)
+    setStationFraming(undefined);rememberScene(id)
     setTab('front');setAxis('tilt')
   }
   function changeLens(id:LensId){setWideOpen(false);setRig(r=>swapLens(r,id))}
+  function applyFraming(id:FramingId){
+    const next=rigForFraming(sceneId,id)
+    setStationFraming(stations?id:undefined)
+    setRig({...next,width:rig.width,height:rig.height})
+    const detail=isCoastDetail(id)?coastDetails[id]:undefined
+    setWideOpen(detail?.wideOpen??false);setSharpReference(false);setPin(null);magnify(detail?.zoom??1,detail?.center??zero)
+    if(detail?.wideOpen){setTab('body');setMechanismPick(n=>n+1)}
+    rememberScene(sceneId,detail?id:undefined)
+  }
   function reset(){setRig(r=>({...neutral,width:r.width,height:r.height}));setWideOpen(false);setTab('front');setAxis('tilt');magnify(1);bench.current?.setView('perspective');setView('perspective')}
   const portrait=rig.height>rig.width
   function turnBack(){mechanicalSound('back');setPin(null);setRig(turnFilmBack);setCenter(c=>filmWindow(turnFilmBack(rig),zoom,c));drag.current=null;setDragging(false)}
@@ -136,9 +187,10 @@ function App(){
     magnify(zoom===1?2:zoom,point)
   }
 
-  return <div className={'studio'+(largeStage?' stage-first':'')}>
+  return <>{booting&&<div className="opening-film" role="status">正在准备毛玻璃取景…</div>}
+  <div inert={booting} className={'studio'+(largeStage?' stage-first':'')}>
     <header className="studio-head">
-      <h1 className="studio-brand"><Aperture/><span>暗箱</span><em>Obscura</em></h1>
+      <h1 className="studio-brand"><Aperture/><span>暗箱</span><em>Obscura</em><small className="mobile-edition">手机版试用</small></h1>
       <div className="view-switch" role="group" aria-label="主观察窗">
         <button aria-pressed={!largeStage} onClick={()=>setLargeStage(false)}><Scan/>毛玻璃</button>
         <button aria-pressed={largeStage} onClick={()=>setLargeStage(true)}><Box/>机位</button>
@@ -156,7 +208,16 @@ function App(){
     {error&&<div className="error" role="alert">{error} <a href={calibrationLink()}>光路校准台</a></div>}
     <main className="studio-desk">
       <section className="glass-panel" aria-label="实时毛玻璃">
-        <div className="panel-head glass-head"><h2><Frame/>毛玻璃取景</h2><span className="format">4 × 5 in</span>
+        <div className="panel-head glass-head"><h2><Frame/>毛玻璃取景</h2>
+          {sceneId==='lamp-workshop'||stations?<select className="framing-menu" aria-label="套用取景" title={stations?'套用拍摄机位、镜头与调焦设置':'选择镜头，并将整机角度、皮腔和光圈调到这处取景'} value="" onChange={e=>applyFraming(e.target.value as FramingId)}>
+            <option value="" disabled>{stations?'拍摄机位':'套用取景'}</option>
+            {lensPresets.map((l,i)=><option key={l.id} value={l.id}>{l.focal} mm · {stations?stations[l.id].name:['整桌旧灯','两只灯罩','灯口与线头'][i]}</option>)}
+            {sceneId==='coast-station'&&Object.entries(coastDetails).map(([id,detail])=>
+              <option key={id} value={id}>{lensById(detail.lens).focal} mm · {detail.name}</option>)}
+            {sceneId==='weighbridge'&&<><option value="desk210">210 mm · {weighbridgeDesk.name}</option><option value="doorway210">210 mm · {previousDoorway.name}</option></>}
+            {sceneId==='weighbridge'&&document.documentElement.hasAttribute('data-office-study')&&Object.entries(castingStudy).map(([id,s])=>
+              <option key={id} value={id}>210 mm · {s.name}</option>)}
+          </select>:<span className="format">4 × 5 in</span>}
           <button className="back-orientation" aria-pressed={portrait} aria-label="旋转后背" title="将片夹转动 90°" onClick={turnBack}>{portrait?<RectangleVertical/>:<RectangleHorizontal/>}{portrait?'竖幅':'横幅'}</button>
           <button className="open-aperture" aria-label="全开对焦" aria-pressed={wideOpen} onClick={()=>{mechanicalSound('shutter');setWideOpen(!wideOpen)}}><Aperture/>全开对焦</button>
         </div>
@@ -206,7 +267,9 @@ function App(){
           <select className="stage-select" aria-label="观察视图" value={view} onChange={e=>{const v=e.target.value as View;setView(v);bench.current?.setView(v)}}>{Object.entries(viewNames).map(([v,n])=><option key={v} value={v}>{n}</option>)}</select>
           <button className="stage-expand" aria-label={largeStage?'返回毛玻璃':'放大机位'} onClick={()=>setLargeStage(!largeStage)}>{largeStage?<Scan/>:<Maximize2/>}</button>
         </div>
-        <div className="viewport"><canvas ref={canvas} className="scene-canvas" aria-label="可旋转的三维机位与焦平面"/><div className="object-tags" ref={tags}><span data-tag="camera">相机</span><span data-tag="focus">焦平面</span></div>
+        <div className="viewport"><div className="observer-surfaces">
+          <canvas ref={canvas} className="scene-canvas" data-shared-view="film" aria-label="可旋转的三维机位与焦平面"/>
+        </div><div className="object-tags" ref={tags}><span data-tag="camera">相机</span><span data-tag="focus">焦平面</span></div>
           {layers.planes&&(view==='side'||view==='top')&&<div className="plane-reading" title="取两平面之间较小的夹角，平行时为 0°">
             {model.angle===null?'焦平面在无穷远':<>焦面与镜头板夹角 <b>{model.angle.toFixed(2)}°</b></>}
           </div>}
@@ -221,6 +284,10 @@ function App(){
     {panel==='help'&&<FieldManual close={()=>setPanel(null)} soundSwitch={<button className="manual-sound" aria-label="机械声效" aria-pressed={audible} onClick={()=>{setSoundEnabled(!audible);setAudible(!audible)}}>{audible?<Volume2 size={15}/>:<VolumeX size={15}/>}机械声效 · {audible?'开':'关'}</button>}/>}
     {proof&&<ContactProof {...proof} close={()=>{proof.controller.abort();setProof(null)}}/>}
     <StitchPanel open={panel==='stitch'} close={()=>setPanel(null)} sceneId={sceneId} rig={effective} capture={()=>{if(!bench.current)throw new Error('取景尚未就绪');return bench.current.capture()}}/>
-  </div>
+  </div></>
 }
-createRoot(document.getElementById('root')!).render(<App/>)
+const root=createRoot(document.getElementById('root')!)
+if(waitingForAssetGroup(startingScene)){
+  root.render(<div className="opening-film" role="status">正在准备毛玻璃取景…</div>)
+  void waitForAssetGroup(startingScene).then(()=>root.render(<App/>))
+}else root.render(<App/>)

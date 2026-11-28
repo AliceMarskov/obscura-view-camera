@@ -5,11 +5,11 @@ import path from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 import {chromium} from 'playwright-core'
 
-const source = process.argv[2] ?? fileURLToPath(new URL('../../暗箱-大画幅取景台.html', import.meta.url))
+const source = process.argv[2] ?? fileURLToPath(new URL('../dist/暗箱-大画幅取景台.html', import.meta.url))
 const folder = await mkdtemp(path.join(tmpdir(), '暗箱 离线验收 '))
 const standalone = path.join(folder, '改名后的 本地取景台.html')
 const png = path.join(folder, '接片.png')
-const shot = path.join(folder, '银盐工作间.png')
+const shot = path.join(folder, '修灯铺.png')
 const url = pathToFileURL(standalone)
 await copyFile(source, standalone)
 const errors = [], forbidden = new Set()
@@ -122,20 +122,21 @@ try {
   assert.equal(await page.evaluate(() => navigator.onLine), false)
   const menu = selectScene(page)
   await menu.waitFor()
-  assert.equal(await button(page,'正像辅助').getAttribute('aria-pressed'),'false')
-  assert.equal(await menu.inputValue(), 'architecture')
+  const defaultScene=await page.locator('html').getAttribute('data-start-scene')??'coast-station'
+  assert.equal(await button(page,'正像辅助').getAttribute('aria-pressed'),'true')
+  assert.equal(await menu.inputValue(),defaultScene)
   assert.deepEqual(await menu.locator('option').evaluateAll(list => list.map(o => o.value).sort()),
-    ['architecture', 'greenhouse', 'still-life'])
+    ['coast-station', 'lamp-workshop', 'weighbridge'])
   const images = []
-  for (const id of ['architecture', 'still-life', 'greenhouse']) {
+  for (const id of ['coast-station', 'lamp-workshop', 'weighbridge']) {
     await menu.selectOption(id)
-    if (id !== 'architecture') assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('scene'), id)
+    if (id !== defaultScene) assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('scene'), id)
     const image = await photograph(page)
     for (const other of images) assert.ok(difference(image, other) > 10, 'scene switch must change the photograph')
     images.push(image)
-    if (id === 'still-life') {
+    if (id === 'lamp-workshop') {
       await page.screenshot({path:shot})
-      await setField(page, '皮腔长度', 192.47)
+      await setField(page, '皮腔长度', 275.00)
       const refocused = await photograph(page)
       assert.ok(difference(image, refocused) > 2, 'focus change must affect the image')
       await button(page, '4×').click()
@@ -147,8 +148,16 @@ try {
   }
   await page.reload()
   await waitForGlass(page)
-  assert.equal(await menu.inputValue(), 'greenhouse')
+  assert.equal(await menu.inputValue(), 'weighbridge')
   await button(page, '实验手册').click()
+  const dialog=page.getByRole('dialog')
+  await dialog.locator('.manual-samples img').evaluate(img=>img.decode())
+  await button(page,'English').click()
+  assert.equal(await dialog.getByRole('heading',{name:'Field manual'}).count(),1)
+  for(const label of ['Cape Cod','Lamp Repair Shop','Freight Yard Weighbridge']){
+    assert.equal(await dialog.getByRole('heading',{name:new RegExp(label)}).count(),1)
+  }
+  await button(page,'中文').click()
   await page.getByRole('link', {name:'打开光路校准台'}).click()
   await page.getByRole('heading', {name:'光路校准台', exact:true}).waitFor()
   assert.equal(new URL(page.url()).searchParams.get('view'), 'calibration')
@@ -156,7 +165,7 @@ try {
   assert.equal(await page.locator('#cal-read').textContent(), '∞')
   await page.getByRole('link', {name:'返回取景台', exact:false}).click()
   await waitForGlass(page)
-  assert.equal(await menu.inputValue(), 'greenhouse')
+  assert.equal(await menu.inputValue(), 'weighbridge')
   console.log('PASS file reload and calibration round-trip')
   await verifyStitch(page, context)
   assert.deepEqual([...forbidden], [], 'standalone attempted to load an external dependency')

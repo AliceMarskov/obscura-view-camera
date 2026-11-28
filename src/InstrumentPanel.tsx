@@ -36,8 +36,8 @@ export function InstrumentPanel({rig,tab,axis,defaultExtension,defaultAperture,o
     steps:stops,value:rig.aperture,resetValue:defaultAperture,change:v=>body('aperture',v)}
   const fields: Parameter[] = tab === 'body' ? [
     bellows,aperture,
-    {id:'pitch',name:'整机俯仰',en:'PITCH',unit:'°',lo:-20,hi:20,value:rig.pitch,change:v=>body('pitch',v)},
-    {id:'yaw',name:'整机偏航',en:'YAW',unit:'°',lo:-25,hi:25,value:rig.yaw,change:v=>body('yaw',v)}
+    {id:'pitch',name:'整机俯仰',en:'PITCH',unit:'°',lo:rig.station?-45:-20,hi:rig.station?45:20,value:rig.pitch,change:v=>body('pitch',v)},
+    {id:'yaw',name:'整机偏航',en:'YAW',unit:'°',lo:rig.station?-180:-25,hi:rig.station?180:25,value:rig.yaw,change:v=>body('yaw',v)}
   ] : [
     ...movements.map(([id,name,en,limit,unit])=>({id,name,en,unit,lo:-limit,hi:limit,step:movementStep(id),value:rig[tab][id],change:(v:number)=>move(tab,id,v)})),
     bellows,aperture

@@ -1,8 +1,8 @@
+import {historicalRig,streetBounds} from './historical-stations.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {depthAtFilmSample,depthSection,opticalLines} from '../src/depth-geometry.ts'
 import {add,axisDepthOfField,blurDiameter,coverage,dot,filmPoint,focusPlane,frames,initial,length,mul,project,sub} from '../src/optics.ts'
-import {sceneRig,sceneById} from '../src/equipment.ts'
 
 const equal=(a,b,t=1e-7)=>assert.ok(Math.abs(a-b)<t,`${a} vs ${b}`)
 
@@ -38,7 +38,7 @@ test('on-axis limits recover independently searched CoC limits and correctly cro
 test('off-axis depth limits match all 24 traced pupil rays on rotated, shifted, tilted standards',()=>{
   let checked=0
   for(const scene of ['still-life','architecture','greenhouse']){
-    const r=sceneRig(scene)
+    const r=historicalRig(scene)
     r.rear.shift=29;r.front.rise=26;r.pitch+=11;r.yaw=-14
     for(const tilt of [-18,-.1,0,.1,17]){
       r.rear.tilt=tilt;r.front.swing=12
@@ -60,7 +60,7 @@ test('off-axis depth limits match all 24 traced pupil rays on rotated, shifted, 
 })
 
 test('side and top sections remain inside scene and covered film when a boundary crosses infinity',()=>{
-  const r=sceneRig('architecture'),box=sceneById('architecture').bounds
+  const r=historicalRig('architecture'),box=streetBounds
   r.rear.shift=25;r.front.rise=-30;r.circle=125
   let count=0
   for(const tilt of [-16,-3,0,3,16]){

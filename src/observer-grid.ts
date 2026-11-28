@@ -11,15 +11,17 @@ export class ObserverGroundGrid extends T.Mesh<T.PlaneGeometry,T.ShaderMaterial>
       polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
       uniforms:{
         pixelRatio:{value:pixelRatio},
+        extent:{value:new T.Vector4(0,0,1,1)},
         fineInk:{value:new T.Color('#9bbcad')},majorInk:{value:new T.Color('#c7d9cd')},
         outlineInk:{value:new T.Color('#193a37')}
       },
       vertexShader:`
         varying vec2 ground;
         varying vec2 edge;
+        uniform vec4 extent;
         void main(){
           vec4 world=modelMatrix*vec4(position,1.);
-          ground=world.xz; edge=uv;
+          ground=world.xz; edge=.5+(ground-extent.xy)/extent.zw;
           gl_Position=projectionMatrix*viewMatrix*world;
         }`,
       fragmentShader:`
@@ -55,14 +57,30 @@ export class ObserverGroundGrid extends T.Mesh<T.PlaneGeometry,T.ShaderMaterial>
     // Draw between the opaque world and other translucent diagrams/glazing.
     this.renderOrder=-1
   }
-  fit(spec:SceneSpec){
+  fit(spec:SceneSpec,terrain?:T.Object3D){
     // Bounds of the physical floor in each set. Clip the overlay at the
     // greenhouse glazing and at the cutaway edge of the workshop floorboards.
     const {x,z,width,depth,height}={
-      architecture:{x:0,z:-18000,width:128000,depth:144000,height:-35},
-      'still-life':{x:312,z:150,width:3774,depth:4010,height:0},
-      greenhouse:{x:0,z:-2310,width:4700,depth:7300,height:0}
+      weighbridge:{x:0,z:3275,width:4200,depth:6550,height:2},
+      'coast-station':{x:-2400,z:5400,width:28500,depth:40000,height:10},
+      'lamp-workshop':{x:0,z:-380,width:2800,depth:2800,height:0},
     }[spec.id]
+    this.clear()
+    this.material.uniforms.extent.value.set(x,z,width,depth)
+    if(terrain){
+      // The camera can stand 20 m up a sandy path. Drape the metre lines
+      // on the same triangles as the sand, including the dip toward the sea.
+      this.geometry.setDrawRange(0,0)
+      this.scale.set(1,1,1);this.position.set(0,4,0)
+      for(const tile of terrain.children){
+        if(!(tile instanceof T.Mesh))continue
+        const lines=new T.Mesh(tile.geometry,this.material)
+        lines.renderOrder=this.renderOrder
+        this.add(lines)
+      }
+      return
+    }
+    this.geometry.setDrawRange(0,Infinity)
     this.position.set(x,(spec.groundY??-1550)+height,z)
     this.scale.set(width,1,depth)
   }

@@ -22,6 +22,5 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: npm run build:offline
-      - name: Check 18 MB standalone budget and embedded notices
-        run: node verification/release-file.mjs
+      - name: Verify the offline HTML, ZIP, notices and scene inventory
+        run: npm run package:offline

@@ -1,26 +1,56 @@
 import assert from 'node:assert/strict'
-import {readFile} from 'node:fs/promises'
+import {readFile,stat} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
+import {gunzipSync} from 'node:zlib'
+import {sceneryAssets} from '../scenery-assets.mjs'
 
 const file=process.argv[2]||'dist/暗箱-大画幅取景台.html'
 const bytes=await readFile(file),html=bytes.toString('utf8')
-const budget=18_000_000
-assert.ok(bytes.length<=budget,`${file} exceeds 18 MB (${bytes.length} bytes)`)
-assert.match(html,/<html lang="zh-CN" data-standalone>/)
+const [comparison,baseline]=process.argv.slice(3)
+// The project-wide ceiling is separate from comparison with the last build.
+const budget=106_000_000
+if(comparison!=='--smaller-than')
+  assert.ok(bytes.length<=budget,`${file} exceeds the three-scene budget (${bytes.length} / ${budget} bytes)`)
+if(comparison){
+  assert.ok(['--smaller-than','--compare'].includes(comparison)&&baseline,'Expected --compare or --smaller-than BASELINE.html')
+  const previous=(await stat(baseline)).size,delta=bytes.length-previous
+  if(comparison==='--smaller-than')assert.ok(delta<0,'The trial must be smaller than the archived edition')
+  console.log(`Previous ${previous} bytes; change ${delta>=0?'+':''}${delta} bytes (${(100*delta/previous).toFixed(2)}%)`)
+}
+assert.match(html,/<html lang="zh-CN" data-standalone(?: data-office-study)?(?: data-start-scene="(?:coast-station|lamp-workshop|weighbridge)")?>/)
 assert.match(html,/<template id="calibration-screen">/)
+const guide=html.match(/<meta name="manual-scenes" content="data:image\/webp;base64,([A-Za-z0-9+/=]+)">/)
+assert.ok(guide,'Offline manual is missing its scene illustrations')
+assert.ok(Buffer.from(guide[1],'base64').equals(await readFile('public/manual-scenes.webp')),'Manual images differ')
 const notices=html.match(/id="third-party-notices">([\s\S]*?)<\/script>/)?.[1]??''
 for(const name of ['LICENSE','ASSETS.md']){
   const text=(await readFile(name,'utf8')).trim().replaceAll('\r\n','\n')
   assert.ok(notices.replaceAll('\r\n','\n').includes(text),`Missing embedded ${name}`)
 }
-for(const name of ['react','react-dom','scheduler','three','lucide-react']){
+for(const name of ['react','react-dom','scheduler','three','lucide-react','fflate','meshoptimizer']){
   assert.ok(notices.includes('\n'+name+'\n'),`Missing notice for ${name}`)
 }
 const assets=JSON.parse(html.match(/id="scenery-assets">([\s\S]*?)<\/script>/)?.[1]??'{}')
-for(const required of ['paris-daylight.hdr','paris-bookshop.webp','atelier-carton.webp','leaf-calathea.webp','pbr-walnut-normal.webp']){
-  assert.ok(assets['./scenery/'+required],`Missing runtime scene asset: ${required}`)
-}
+assert.deepEqual(Object.keys(assets).sort(),sceneryAssets.map(name=>'./scenery/'+name).sort())
 for(const [file,url] of Object.entries(assets)){
-  assert.ok(url.startsWith('data:')&&url.includes(';base64,'),`External asset: ${file}`)
+  let decoded
+  if(url.startsWith('#asset-')){
+    const id=url.slice(1)
+    assert.equal(id,'asset-'+file.split('/').pop())
+    const tag='id="'+id+'"',at=html.indexOf(tag),start=html.indexOf('>',at)
+    assert.ok(at>=0 && start>at,'Missing asset member '+id)
+    decoded=Buffer.from(html.slice(start+1,html.indexOf('</script>',start)),'base64')
+    if(html.slice(at,start).includes('data-packed="gzip"'))decoded=gunzipSync(decoded)
+  }else if(url==='#weighbridge-model'){
+    assert.equal(file,'./scenery/weighbridge.glb')
+    const packed=html.match(/<script type="application\/gzip" id="weighbridge-model">([A-Za-z0-9+/=]+)<\/script>/)?.[1]
+    assert.ok(packed,'Missing embedded model')
+    decoded=gunzipSync(Buffer.from(packed,'base64'))
+  }else{
+    assert.ok(url.startsWith('data:')&&url.includes(';base64,'),`External asset: ${file}`)
+    decoded=Buffer.from(url.slice(url.indexOf(',')+1),'base64')
+    if(url.startsWith('data:application/gzip;'))decoded=gunzipSync(decoded)
+  }
+  assert.ok(decoded.equals(await readFile('public/'+file.slice(2))),`Changed bytes: ${file}`)
 }
 console.log(`${bytes.length} bytes · ${Object.keys(assets).length} embedded assets · SHA-256 ${createHash('sha256').update(bytes).digest('hex')}`)

@@ -1,6 +1,6 @@
+import {historicalRig,streetBounds} from './historical-stations.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {sceneRig,sceneById} from '../src/equipment.ts'
 import {add,blurDiameter,coverage,cross,dot,focusPlane,frames,initial,length,mul,project,sub} from '../src/optics.ts'
 import {focusSlice} from '../src/focus-slice.ts'
 
@@ -24,7 +24,7 @@ function checkPatch(r,bounds){
 }
 
 test('Paris rear tilt rotates continuously about the same photographed point at 21.4 m',()=>{
-  const r=sceneRig('architecture'),bounds=sceneById('architecture').bounds
+  const r=historicalRig('architecture'),bounds=streetBounds
   const u=r.focal*r.extension/(r.extension-r.focal)
   let last=-Math.PI/2
   for(let i=-1800;i<=1800;i++){

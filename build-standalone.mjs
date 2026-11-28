@@ -1,33 +1,44 @@
 import {build} from 'esbuild'
-import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises'
+import {mkdir,readFile,writeFile} from 'node:fs/promises'
+import {sceneryAssets} from './scenery-assets.mjs'
 import path from 'node:path'
+import {crc32,gunzipSync,gzipSync} from 'node:zlib'
 
 const output=path.resolve(process.argv[2]??'dist/暗箱-大画幅取景台.html')
+const officeModel=process.argv.find(arg=>arg.startsWith('--office-model='))?.slice('--office-model='.length)
+const startScene=process.argv.includes('--weighbridge')?'weighbridge':process.argv.includes('--lamp')?'lamp-workshop':'coast-station'
 const text=file=>readFile(file,'utf8')
-const mime={'.webp':'image/webp','.hdr':'application/octet-stream'}
+const mime={'.webp':'image/webp','.hdr':'application/octet-stream','.bin':'application/octet-stream','.glb':'model/gltf-binary'}
+const packedSky=name=>name.endsWith('-sky.bin')||name.endsWith('.hdr')
+
+function packGzip(bytes){
+  const packed=gzipSync(bytes,{level:9})
+  // Some large members have arrived with a stale trailer even though
+  // the deflated bytes were intact. Check against the full source buffer.
+  const checksum=crc32(bytes)
+  if(packed.readUInt32LE(packed.length-8)!==checksum)packed.writeUInt32LE(checksum,packed.length-8)
+  if(!gunzipSync(packed).equals(bytes))throw new Error('Offline gzip round-trip failed')
+  return packed.toString('base64')
+}
 
 async function packScenery(){
-  const entries=await readdir('public/scenery',{withFileTypes:true})
-  // These source plates are retained with the artwork. The runtime uses the
-  // baked carton and the current physically based surface maps.
-  const sourceOnly=new Set(['plate-label.webp','stone-courses.webp','granite-setts.webp','studio-plaster.webp','studio-walnut.webp','roof-slate.webp'])
-  const runtime=entries.filter(entry=>!entry.isDirectory()&&!sourceOnly.has(entry.name))
-  return Object.fromEntries(await Promise.all(runtime.map(async({name})=>{
+  return Object.fromEntries(await Promise.all(sceneryAssets.map(async name=>{
     const type=mime[path.extname(name)]
     if(!type)throw new Error('Unknown scenery format: '+name)
-    const bytes=await readFile(path.join('public/scenery',name))
+    const bytes=await readFile(name==='weighbridge.glb'&&officeModel?officeModel:path.join('public/scenery',name))
+    if(packedSky(name)||name.endsWith('.glb'))return ['./scenery/'+name,'data:application/gzip;base64,'+packGzip(bytes)]
     return ['./scenery/'+name,'data:'+type+';base64,'+bytes.toString('base64')]
   })))
 }
 
 const [bundle,index,calibration,icon,assets,licenses]=await Promise.all([
-  build({entryPoints:{main:'src/standalone-workbench.ts',calibration:'src/calibration.ts'},
+  build({entryPoints:{main:'src/standalone-workbench.ts',loader:'src/standalone-program.ts',calibration:'src/calibration.ts','coast-field-worker':'src/coast-field-worker.ts'},
     outdir:'dist',write:false,bundle:true,format:'iife',platform:'browser',target:'es2022',
     jsx:'automatic',minify:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'}}),
   text('index.html'),text('calibration.html'),readFile('public/aperture.svg'),packScenery(),
   Promise.all([
-    text('LICENSE'),text('ASSETS.md'),
-    ...['react','react-dom','scheduler','three','lucide-react'].map(async name=>
+    text('LICENSE'),text('ASSETS.md'),text('node_modules/meshoptimizer/LICENSE.md').then(s=>'meshoptimizer\n'+s),
+    ...['react','react-dom','scheduler','three','lucide-react','fflate'].map(async name=>
       name+'\n'+await text('node_modules/'+name+'/LICENSE'))
   ])
 ])
@@ -43,9 +54,33 @@ if(!calibrationBody)throw new Error('Missing calibration page')
 const controls=replaceOnce(calibrationBody,'<script type="module" src="./assets/calibration.js"></script>','')
   .replaceAll('src="./aperture.svg"','src="'+favicon+'"')
 
+// Parsing the catalogue should not copy any inactive scene's base64 text. The office
+// loader accepts gzip directly; HDR files are inflated only when their scene requests them.
+const catalogue={},groups={'coast-station':[],'lamp-workshop':[],weighbridge:[]}
+for(const [route,uri] of Object.entries(assets)){
+  const filename=path.basename(route),model=filename==='weighbridge.glb'
+  const id=model?'weighbridge-model':'asset-'+filename
+  const type=model?'application/gzip':mime[path.extname(filename)]
+  const encoding=packedSky(filename)?' data-packed="gzip"':''
+  catalogue[route]='#'+id
+  const scene=filename.startsWith('coast-')?'coast-station':filename.startsWith('weighbridge')?'weighbridge':'lamp-workshop'
+  groups[scene].push('<script type="'+type+'" id="'+id+'"'+encoding+'>'+uri.slice(uri.indexOf(',')+1)+'</script>')
+  if(filename==='coast-terrain.bin')groups[scene].push('<script>document.dispatchEvent(new Event("ready-coast-terrain"))</script>')
+}
+const sceneOrder=[startScene,...Object.keys(groups).filter(id=>id!==startScene)]
 const boot=`<template id="calibration-screen"><style>${files['calibration.css']}</style>${controls}</template>
-<script type="application/json" id="scenery-assets">${JSON.stringify(assets)}</script>
+<script type="application/json" id="scenery-assets">${JSON.stringify(catalogue)}</script>
+<script type="application/gzip" id="coast-field-worker">${packGzip(Buffer.from(files['coast-field-worker.js']))}</script>
+<script type="application/gzip" id="workbench-program">${packGzip(Buffer.from(files['main.js']))}</script>
 <script type="text/plain" id="third-party-notices">${inlineScript(licenses.join('\n\n'))}</script>
+<script>
+if(new URLSearchParams(location.search).get('view')!=='calibration'){
+  document.getElementById('calibration-screen').remove();
+  ${inlineScript(files['loader.js'])}
+}
+</script>
+${sceneOrder.map(scene=>groups[scene].join('\n')+
+  '<script id="ready-'+scene+'">document.dispatchEvent(new Event("ready-'+scene+'"))</script>').join('\n')}
 <script>
 if(new URLSearchParams(location.search).get('view')==='calibration'){
   document.title='光路校准台 · 暗箱';
@@ -58,13 +93,13 @@ if(new URLSearchParams(location.search).get('view')==='calibration'){
   back.searchParams.delete('view');
   for(const link of document.querySelectorAll('a[href="./"]'))link.href=back.href;
   ${inlineScript(files['calibration.js'])}
-}else{
-  document.getElementById('calibration-screen').remove();
-  ${inlineScript(files['main.js'])}
 }
 </script>`
-let html=replaceOnce(index,'<html lang="zh-CN">','<html lang="zh-CN" data-standalone>')
+const opening=startScene?' data-start-scene="'+startScene+'"':''
+let html=replaceOnce(index,'<html lang="zh-CN">','<html lang="zh-CN" data-standalone'+(officeModel?' data-office-study':'')+opening+'>')
 html=replaceOnce(html,'href="./aperture.svg"','href="'+favicon+'"')
+html=replaceOnce(html,'content="./manual-scenes.webp"','content="data:image/webp;base64,'+
+  (await readFile('public/manual-scenes.webp')).toString('base64')+'"')
 html=replaceOnce(html,'<link rel="stylesheet" href="./assets/main.css">',
   '<style id="screen-style">'+files['main.css']+'</style>')
 html=replaceOnce(html,'<script type="module" src="./assets/main.js"></script>',boot)

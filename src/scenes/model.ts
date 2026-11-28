@@ -60,7 +60,7 @@ export function measure(group:T.Group):Targets {
 
 // Bake only static geometry, by material. The display and film can share
 // these buffers while keeping independent scene graphs and cameras.
-export function batch(source:T.Group) {
+export function batch(source:T.Group,options:{keepIndices?:boolean}={}) {
   source.updateMatrixWorld(true)
   const parts=new Map<T.Material,T.BufferGeometry[]>(), original=new Set<T.BufferGeometry>()
   const group=new T.Group();group.name=source.name
@@ -71,7 +71,7 @@ export function batch(source:T.Group) {
     }
     if(!(obj instanceof T.Mesh))return
     const material=obj.material as T.Material
-    const g=obj.geometry.index?obj.geometry.toNonIndexed():obj.geometry.clone()
+    const g=obj.geometry.index&&!options.keepIndices?obj.geometry.toNonIndexed():obj.geometry.clone()
     g.applyMatrix4(obj.matrixWorld);g.clearGroups()
     // Physical tiling keeps mortar courses and wood grain to the same scale.
     const tile=material.userData.tile as [number,number]|undefined
@@ -87,13 +87,34 @@ export function batch(source:T.Group) {
     parts.get(material)!.push(g);original.add(obj.geometry)
   })
   for(const [material,buffers] of parts){
-    const merged=mergeGeometries(buffers)!
+    const merged=options.keepIndices?mergeIndexedParts(buffers):mergeGeometries(buffers)!
     const mesh=new T.Mesh(merged,material)
     mesh.castShadow=!material.transparent;mesh.receiveShadow=true;group.add(mesh)
     buffers.forEach(g=>g.dispose())
   }
   original.forEach(g=>g.dispose())
   return group
+}
+
+// Preserve the author's split normals, UV seams and triangle order. Only
+// rebase each part's existing indices. A material may also contain pieces
+// originally drawn as triangle lists, e.g. a rounded edge beside a plank.
+function mergeIndexedParts(parts:T.BufferGeometry[]){
+  if(!parts.some(g=>g.index))return mergeGeometries(parts)!
+  const vertices=parts.reduce((n,g)=>n+g.attributes.position.count,0)
+  const count=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0)
+  const indices=vertices<=65535?new Uint16Array(count):new Uint32Array(count)
+  let offset=0,cursor=0
+  for(const g of parts){
+    const source=g.index?.array,size=g.attributes.position.count
+    if(source)for(let i=0;i<source.length;i++)indices[cursor++]=offset+source[i]
+    else for(let i=0;i<size;i++)indices[cursor++]=offset+i
+    offset+=size
+    g.setIndex(null)
+  }
+  const merged=mergeGeometries(parts)!
+  merged.setIndex(new T.BufferAttribute(indices,1))
+  return merged
 }
 
 // Linear geometry remains independent of DOM, including under node --test.

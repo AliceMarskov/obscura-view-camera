@@ -1,0 +1,23 @@
+{
+  "three": "180",
+  "width": 384,
+  "height": 512,
+  "format": "RGBA16F, linear CubeUV",
+  "positionMm": [
+    -300,
+    1450,
+    520
+  ],
+  "shadowMapSizes": {
+    "filmSmall": 2048,
+    "filmLarge": 4096,
+    "observer": 2048
+  },
+  "captureSHA256": {
+    "filmSmall": "bdcf67c617f28fc7836854a2d8db6dfb281dd90ba57da459317bb2fbcf463aea",
+    "filmLarge": "1f24bf50ec64ac07f027dc8722d5c5fa5c73f54e9b4a2f2a89a7ab2654386d9a",
+    "observerSmall": "43c6d6c231d11f2ca38fb311252cae0d3a446fdfbe011a926884205702f0bf03",
+    "observerLarge": "43c6d6c231d11f2ca38fb311252cae0d3a446fdfbe011a926884205702f0bf03"
+  },
+  "packedBytes": 890625
+}

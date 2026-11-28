@@ -1,5 +1,13 @@
 # 更新记录 / Changelog
 
+## v1.0.0 · 2026-11-29
+
+桌面正式版定稿。科德角海岸救生站、修灯铺和货场地磅房各有 90、150、210 mm 构图。中英文说明、内置双语手册和实拍样片均来自这三处布景。手机版开放试用，当前验证限于浏览器模拟。
+
+The desktop edition is complete. The Cape Cod station, lamp repair shop and freight yard weighbridge each offer 90, 150 and 210 mm compositions. Both language guides and the bilingual in-app manual use exposures from the three shipping scenes. Mobile is a preview checked in browser emulation.
+
+线上版可直接访问，离线 HTML 内含场景、手册、校准台和许可。下载包内为同一份 HTML。The hosted workbench and self-contained HTML share the same runtime assets. The ZIP contains that same HTML. [v1.0.0](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/v1.0.0)
+
 ## v0.2.0 · 2026-11-23
 
 ### 中文

@@ -4,6 +4,8 @@ export type Frame = { o: V; x: V; y: V; n: V }
 export type Rig = {
   front: Movement; rear: Movement; extension: number; pitch: number; yaw: number
   focal: number; aperture: number; width: number; height: number; circle: number
+  /** World position of the unrotated lens standard, in mm. */
+  station?: V
 }
 export const neutral = (): Movement => ({shift: 0, rise: 0, tilt: 0, swing: 0})
 export const initial = (): Rig => ({
@@ -28,9 +30,10 @@ export function localFrame(m: Movement, z: number): Frame {
   return {o:[m.shift,m.rise,z],x:rotate([1,0,0],m.tilt,m.swing),y:rotate([0,1,0],m.tilt,m.swing),n:rotate([0,0,1],m.tilt,m.swing)}
 }
 export function frames(r: Rig) {
+  const pivot=r.station?add(r.station,tripodPivot):tripodPivot
   const world=(a: Frame): Frame => {
     const turn=(p: V)=>rotate(p,r.pitch,r.yaw)
-    return {o:add(tripodPivot,turn(sub(a.o,tripodPivot))),x:turn(a.x),y:turn(a.y),n:turn(a.n)}
+    return {o:add(pivot,turn(sub(a.o,tripodPivot))),x:turn(a.x),y:turn(a.y),n:turn(a.n)}
   }
   return {lens:world(localFrame(r.front,0)),film:world(localFrame(r.rear,r.extension))}
 }

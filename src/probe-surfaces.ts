@@ -14,7 +14,7 @@ export class ProbeSurfaces {
   constructor(subject:T.Group) {
     subject.updateWorldMatrix(true,true)
     subject.traverseVisible(object=>{
-      if(!(object instanceof T.Mesh))return
+      if(!(object instanceof T.Mesh)||object.userData.opticalBackground)return
       const materials=Array.isArray(object.material)?object.material:[object.material]
       if(materials.some(opaque))this.meshes.push(object)
     })
