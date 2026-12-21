@@ -1,6 +1,6 @@
 # Obscura Shift Lab · Field guide
 
-[Open Shift Lab](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [Offline downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) · [中文](shift-lab.zh-CN.md) · [4×5 field guide](optics.en.md)
+[Open Shift Lab](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [Offline downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) · [中文](shift-lab.zh-CN.md) · [4×5 field guide](optics.en.md) · [Combined ZIP with View Camera 1.1.0](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip)
 
 Choose a scene and a camera position. Both systems use a 43.8 × 32.9 mm sensor. Changing lenses keeps the tripod in place. Selecting a position recalls its setup. The six pictures below are full frames exported at 1× from the simulator. Each link loads the pictured settings.
 

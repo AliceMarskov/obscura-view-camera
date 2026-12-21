@@ -1,10 +1,18 @@
 # Obscura View Camera · 4×5 field guide
 
-[Open the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [4×5 downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2) · [Shift Lab](shift-lab.en.md) · [中文与完整推导](optics.zh-CN.md)
+[Open the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [4×5 downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0) · [Shift Lab](shift-lab.en.md) · [中文与完整推导](optics.zh-CN.md)
 
 ![Three tripod stations per scene. Each row shows 90, 150 and 210 mm from left to right. Top to bottom: Cape Cod, lamp shop and weighbridge.](images/nine-frames.webp)
 
 Read each row from left to right at 90, 150 and 210 mm. All nine frames were exposed in the simulator. They show the view upright for comparison. The upright control switches between the pictured orientation and the optically inverted view.
+
+### Optional two-point focusing lesson
+
+Normal launches go straight to the camera. Select 学对焦 (the graduation cap) or **Start lesson** in the English manual. You can also share a [direct link to the lesson](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus).
+
+![The live ground glass alongside the side construction](images/lesson-desktop.webp)
+
+The [five-step illustrated guide](focus-lesson.en.md) explains how to match two rail readings, distinguish S from H and check the desk edge after stopping down. Select 退出演示 to restore your previous camera or 带回取景台 in the final step to continue with the new settings.
 
 ### Three exercises
 

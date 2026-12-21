@@ -33,6 +33,7 @@ import {createScenePreset,scenePresets} from '../src/scenes.ts'
 import {sceneRig,stationRig,weighbridgeExtraRig} from '../src/equipment.ts'
 import {officeModelLoader,weighbridgeDesk,weighbridgeFramings} from '../src/scenes/weighbridge.ts'
 import {ProbeSurfaces} from '../src/probe-surfaces.ts'
+import {pair,desk,preset} from '../src/lesson-focus.ts'
 
 const near = (a,b,epsilon=1e-8) => assert.ok(Math.abs(a-b)<epsilon, `${a} versus ${b}`)
 
@@ -181,6 +182,13 @@ test('default rays reach all three photographed targets and respect enclosed cei
       scene.scale.multiplyScalar(1000);group.add(scene)
     }
     const surfaces=new ProbeSurfaces(group.clone(true))
+    if(spec.id==='weighbridge'){
+      const pupil=frames(preset(4)).lens.o
+      for(const {point,label} of [...pair,desk]){
+        const hit=surfaces.pick(pupil,sub(point,pupil))
+        assert.ok(hit&&Math.hypot(...sub(hit,point))<.01,label+' must be on the first visible surface of the 210 mm view')
+      }
+    }
     const eye=frames(sceneRig(spec.id)).lens.o
     for(const [key,point] of Object.entries(targets)){
       assert.equal(surfaces.occluded(key,eye,point),false)

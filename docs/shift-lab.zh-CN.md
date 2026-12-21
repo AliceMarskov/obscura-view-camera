@@ -1,6 +1,6 @@
 # 中画幅移轴对照台 · 试拍手册
 
-[在线试拍](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [离线下载](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) · [English](shift-lab.en.md) · [大画幅手册](optics.zh-CN.md)
+[在线试拍](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [离线下载](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) · [English](shift-lab.en.md) · [大画幅手册](optics.zh-CN.md) · [与大画幅 1.1.0 合并下载](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip)
 
 先挑一个拍摄地点，再挑机位。两台相机都按 43.8 × 32.9 mm 计算。换镜时脚架留在原地，换机位会重新载入该处的拍摄参数。以下六张照片均为对照台在 1× 下导出的完整画面，链接可以直接打开对应设置。
 

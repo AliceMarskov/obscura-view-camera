@@ -1,5 +1,11 @@
 # 更新记录 / Changelog
 
+## [大画幅取景台 · View Camera v1.1.0](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0)
+
+正常打开仍为自由取景。「学对焦」从地磅房 210 mm 机位开始，分五步演示皮腔调焦、沙姆交线与铰链线、两点合焦和景深。可自行选点，退出时恢复原来的相机，也可以带着练习结果继续拍摄。更新中英文手册、桌面与手机截图、离线配图。双应用包内的中画幅移轴对照台仍为 v0.2.1。
+
+Free shooting remains the default. A five-step lesson at the 210 mm weighbridge station covers bellows focus, Scheimpflug and hinge lines, two-point focusing and depth of field. Choose your own points and keep the result or return to your previous setup. The bilingual guides include new desktop, mobile and offline illustrations. The combined ZIP includes Shift Lab v0.2.1.
+
 ## [大画幅取景台 · View Camera v1.0.2](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2)
 
 大画幅仍使用原来的在线地址。点左上角「暗箱」查看版本，在线版和双应用包可切换到同一场景的移轴对照台。保留独立 HTML、双语手册和光路校准台。更新三处场景的九张样片和竖屏布局。

@@ -6,14 +6,22 @@ Learn how a view camera focuses, then try the same scene with a digital back or 
 
 | Application | Open in browser | Offline downloads | Guides and releases |
 | --- | --- | --- | --- |
-| **View Camera** · 4×5 | [Open View Camera](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.0.2/Obscura-4x5-v1.0.2.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.0.2/Obscura-4x5-v1.0.2.html) | [Field guide](docs/optics.en.md) · [v1.0.2 stable](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2) |
+| **View Camera** · 4×5 | [Open View Camera](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0.html) | [Field guide](docs/optics.en.md) · [v1.1.0 stable](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0) |
 | **Shift Lab** · CFV 100C / GFX | [Open Shift Lab](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.html) | [Lenses and examples](docs/shift-lab.en.md) · [v0.2.1 public beta](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) |
 
-**Want both?** [Download the combined ZIP (about 50 MB)](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-4x5-v1.0.2-Shift-Lab-v0.2.1.zip). Extract it in full and keep both HTML files beside the `scenery` folder. In the combined package or online, click 暗箱 in the upper left to switch apps. The other app opens the same scene at its own starting position.
+**Want both?** [Download the combined ZIP (about 50 MB)](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip). Extract it in full and keep both HTML files beside the `scenery` folder. In the combined package or online, click 暗箱 in the upper left to switch apps. The other app opens the same scene at its own starting position.
 
 Each individual ZIP contains the same self-contained HTML offered separately. Open it in a desktop browser with WebGL 2. **Mobile support is in preview.** Portrait layout and touch controls have been checked in desktop emulation only. The controls are in Chinese. Both guides include English instructions, and View Camera has an English in-app manual.
 
 ## View Camera · 4×5
+
+View Camera opens in free shooting mode. Choose the graduation cap (学对焦) or **Start lesson** in the English field manual for a guided exercise. [Start directly](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus) · [Illustrated five-step guide](docs/focus-lesson.en.md)
+
+![The weight and ticket in focus on a 210 mm lens. The green line in the side view passes through A and B.](docs/images/lesson-desktop.webp)
+
+Compare the bellows settings for two details, adjust front tilt to bring the readings together, then stop down to include the desk edge. Choose 退出演示 to restore your previous camera, or use 自己试 to select your own points and 带回取景台 to keep the result.
+
+### Three locations
 
 ![Upright simulator frames of the Cape Cod boathouse, a lamp socket and the weighbridge window](public/manual-scenes.webp)
 
@@ -56,6 +64,7 @@ Open [View Camera](http://127.0.0.1:5173/) or [Shift Lab](http://127.0.0.1:5173/
 | `npm run package:offline` | View Camera HTML and ZIP with the bilingual manual and calibration bench |
 | `npm run package:study` | Shift Lab HTML and ZIP with lens notes and charts |
 | `npm run package:pair` | Two standalone HTML files plus a combined ZIP with shared scenery |
+| `npm run test:lesson` | Enter the lesson from the camera and the English manual. Verify all five steps and restoration of the previous view. |
 | `npm run test:editions` | Edge tests for desktop and emulated mobile after building both HTML files |
 
 The applications share a geometry engine and scene assets. Each has its own entry point, build, version and release tag series, `large-format-v*` and `shift-study-v*`. The legacy tags `v0.2.0` and `v1.0.0` refer to View Camera.

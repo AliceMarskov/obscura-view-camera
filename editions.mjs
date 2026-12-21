@@ -31,7 +31,7 @@ export function releasePlan(tag){
     EDITION:product.id,DOCUMENT:path.basename(product.file,'.html'),
     STEM:product===board?boardStem:studyStem,
     TITLE:product.title+' / '+(product===board?'Obscura View Camera':'Obscura Shift Lab')+' v'+product.version,
-    ...(product===lab?{PAIR:boardStem+'-Shift-Lab-v'+lab.version}:{})
+    PAIR:boardStem+'-Shift-Lab-v'+lab.version
   }
 }
 

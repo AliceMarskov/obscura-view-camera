@@ -1,0 +1,183 @@
+.studio .head-actions .lesson-enter,.manual-languages button.learn-inline{color:#f2ca8f}
+.manual-languages button.learn-inline{color:#fff9eb;margin-left:auto;font-size:.83rem;background:#3b533e;border-radius:4px;padding:7px 11px}
+.manual-languages{flex-wrap:wrap;align-items:center}
+dialog:has(.lesson-guide){width:min(688px,calc(100% - 24px))}
+.dialog-content .lesson-guide{padding:15px;background:#f1efe4;border-radius:6px;margin:0 0 18px}
+.dialog-content .lesson-guide h3{font:600 1.16rem/1.25 var(--serif);margin:0 0 6px}
+.lesson-figures{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0 8px}
+.lesson-figures[data-detail]{grid-template-columns:minmax(0,1fr)}
+.lesson-figures figure{margin:0;min-width:0}
+.lesson-figures button{display:block;position:relative;width:100%}
+.lesson-figures img{display:block;width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:3px}
+.lesson-figures span{position:absolute;bottom:6px;right:6px;background:#171916dd;color:#fff;border-radius:3px;padding:1px 4px}
+.lesson-figures figcaption{margin-top:6px;font:400 .79rem/1.55 var(--sans);color:#4a5145}
+.lesson-guide details{border-top:1px solid #d5cfc1;padding-top:9px;margin-top:12px}
+.lesson-guide summary{font:600 .88rem/1.55 var(--sans);cursor:pointer;color:#445b46}
+.lesson-guide ol{padding-left:1.35em;font-size:.89rem}
+.lesson-guide li{margin:9px 0}
+.dialog-content .manual-footer{flex-wrap:wrap}
+@media(max-width:500px){
+  .dialog-content .lesson-guide{padding:11px}
+  .lesson-figures{gap:9px}
+  .manual-languages button{padding-inline:7px}
+  .manual-languages button.learn-inline{padding-inline:7px;font-size:.78rem}
+  .lesson-figures figcaption{font-size:.73rem}
+}
+.studio.teaching .studio-head{display:flex;flex-wrap:nowrap;min-height:0;height:61px;gap:15px}
+.teaching-title{font-size:13px;color:#c3b8a6;padding-left:16px;border-left:1px solid #514b43;white-space:nowrap}
+.teaching-title b{font:600 17px var(--serif);color:#f2e2c8}
+.teaching .lesson-view,.lesson-actions,.lesson-tabs,.lesson-pick{display:flex;gap:4px;align-items:center}
+.teaching .lesson-view{margin-left:auto;padding:3px;border:1px solid #49423b;border-radius:6px;background:#201d19}
+.lesson-view button,.lesson-leave,.lesson-actions button,.lesson-tabs button,.lesson-pick button,.lesson-drawing button,.lesson-dual{
+  font:500 13px/1.3 var(--sans);white-space:nowrap;border-radius:4px;color:#d9cebf;padding:7px 10px}
+.teaching button:not(:disabled):hover{color:#fff1d9}
+.teaching button:disabled{opacity:.45}
+.lesson-view button[aria-pressed=true],.lesson-actions button[aria-pressed=true],.lesson-pick button[aria-pressed=true]{background:#504534;color:#ffdfa5}
+.studio.teaching .studio-desk{display:grid;grid-template-columns:minmax(0,1fr) clamp(408px,37vw,586px);
+  grid-template-rows:minmax(295px,1fr) auto;grid-template-areas:"glass drawing" "glass controls";gap:10px;min-height:683px;height:calc(100dvh - 74px)}
+.studio.teaching[data-screen=diagram] .studio-desk{grid-template-areas:"drawing glass" "drawing controls"}
+.studio.teaching[data-screen=model] .studio-desk{grid-template-areas:"glass stage" "glass controls"}
+.studio.teaching .stage-panel,.studio.teaching[data-screen=model] .lesson-drawing,.studio.teaching .stage-expand{display:none}
+.studio.teaching[data-screen=model] .stage-panel{display:grid}
+.studio.teaching .glass-panel{display:grid;grid-template-rows:39px minmax(100px,1fr) auto auto}
+.lesson-place{color:#c8bca6;font-size:.78rem}
+.lesson-dual{margin-left:auto;font-size:.75rem;padding:4px 8px;border:1px solid #71634f;color:#f0cf9a}
+.lesson-dual[aria-pressed=true]{background:#5a452b}
+.lesson-drawing{position:relative;grid-area:drawing;min-width:0;min-height:0;display:grid;grid-template-rows:auto auto minmax(122px,1fr) auto auto;overflow:hidden;border-radius:7px;
+  border:1px solid #534e44;background:linear-gradient(165deg,#262926,#1e211f 74%);color:#eeeee6}
+.lesson-drawing header{display:flex;gap:10px;align-items:center;padding:10px 13px 4px;white-space:nowrap}
+.lesson-drawing h2,.lesson-text h2{font:600 16px/1.35 var(--serif);color:#f2e6d3}
+.lesson-drawing header span{font-size:11px;color:#c0bbb0}
+.lesson-drawing button{padding:2px 6px;margin-left:auto;font-size:11px;background:#443d32}
+.lesson-drawing svg{width:100%;height:100%;display:block;min-height:0}
+.lesson-drawing svg text{font:600 14px var(--sans);paint-order:stroke;stroke:#1d201e;stroke-width:3.5;stroke-linejoin:round}
+.lesson-legend,.lesson-rules{display:flex;flex-wrap:wrap;padding:6px 12px;gap:5px 13px;font-size:12px}
+.lesson-legend span{display:flex;align-items:center;gap:4px}
+.lesson-legend span:before{content:"";width:16px;border-top:2px solid currentColor}
+.lesson-legend .target-line:before{border-top-style:dashed}
+.lesson-rules{justify-content:space-between;font-size:12px;color:#cfc8b9;background:#161a1870}
+.lesson-rules b{color:#f1dbb7;font:600 13px var(--mono)}
+.lesson-drawing p{font-size:12px;color:#d0cec3;padding:5px 13px 10px;line-height:1.55}
+.lesson-connect>div{padding:6px 12px 0;display:flex;gap:6px}
+.lesson-connect button{margin:0;font-size:12px;padding:5px 10px;background:#413b31;border:1px solid #6d5e4a}
+.lesson-connect button[aria-pressed=true]{background:#554433;color:#ffdda6}
+.studio.teaching .lesson-drawing{grid-template-rows:auto auto minmax(70px,1fr) auto auto}
+.teaching .lesson-drawing svg{overflow:hidden}
+.studio .lesson-controls.instruments{display:flex;flex-direction:column;gap:8px;padding:12px 14px;overflow:visible}
+.lesson-tabs{border-bottom:1px solid #554d41;justify-content:space-between;gap:0}
+.lesson-tabs button{padding:6px 3px 8px;color:#bfb4a5;font-size:13px;border-radius:0;border-bottom:2px solid transparent}
+.lesson-tabs button[aria-pressed=true]{color:#f3ce91;border-color:#dfba84}
+.lesson-text{min-height:75px}
+.lesson-text h2{font-size:17px;letter-spacing:.02em;margin-bottom:4px}
+.lesson-text p{font-size:13px;line-height:1.65;color:#d8d3c9}
+.lesson-difference{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap;font-size:12px;color:#ccc1ac;background:#1c1c19;padding:6px 9px;border-radius:4px}
+.lesson-difference b{font:500 12px var(--mono);color:#fff2d7}
+.lesson-difference span:last-child b{color:#9ae3c1}
+.lesson-controls .drive-panel__tabs button{font-size:13px;font-variant-numeric:tabular-nums}
+.lesson-actions button,.lesson-pick button{font-size:12px;border:1px solid #635844;padding:6px 8px}
+.lesson-actions .lesson-next{margin-left:auto;background:#ebcb99;color:#2e2318;border-color:#ebcb99;font-weight:600}
+.teaching button.lesson-next:hover:not(:disabled){background:#ffe1ad;color:#271e15}
+.lesson-marks{position:absolute;inset:0;pointer-events:none}
+.lesson-marks span{position:absolute;display:grid;place-items:center;width:15px;height:15px;transform:translate(-50%,-50%);border:1.6px solid var(--mark);border-radius:50%;box-shadow:0 0 2px 1px #171710b5}
+.teaching [data-state]{--mark:#f7b588}
+.teaching [data-state="合焦"]{--mark:#91e4b8}
+.teaching [data-state="景深内"]{--mark:#cbe6bd}
+.teaching [data-state="画外"]{--mark:#cec6bf}
+.lesson-marks b{background:#211e19eb;color:var(--mark);font:600 13px var(--mono);position:absolute;right:13px;bottom:11px;padding:3px 6px;border-radius:3px}
+.lesson-marks [data-key="B"] b{right:auto;left:12px}
+.lesson-marks [data-key="C"] b{bottom:auto;top:14px}
+.lesson-readings{display:flex;align-items:stretch;gap:4px;background:#211f1b;padding:7px}
+.lesson-readings button{flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;
+  font-size:13px;padding:7px 5px;background:#302d27;border-radius:4px;border:1px solid #443f37}
+.lesson-readings strong{font-size:12px;color:var(--mark)}
+.lesson-readings small{font:12px var(--mono);color:#ecdeca;white-space:nowrap}
+.teaching .pinned-loupe{width:min(34%,248px)}
+.teaching .pinned-loupe:after{content:"";width:12px;height:12px;border:1px solid #fff9;position:absolute;top:calc(50% - 15px);left:calc(50% - 7px);border-radius:50%;pointer-events:none}
+@media(min-width:761px) and (min-height:661px) and (max-height:865px){
+  .studio.teaching .studio-head{height:48px}
+  .studio.teaching .studio-desk{height:calc(100dvh - 59px);min-height:0;grid-template-rows:minmax(255px,1fr) max-content}
+  .studio.teaching .lesson-controls.instruments{gap:5px;padding:8px 11px}
+  .teaching .lesson-text{min-height:0}
+  .teaching .lesson-text h2{font-size:15px;margin-bottom:2px}
+  .teaching .lesson-text p{line-height:1.5}
+  .teaching .lesson-difference{padding:4px 7px}
+  .teaching .lesson-drawing header{padding:6px 12px 2px}
+  .teaching .lesson-drawing p{padding:3px 12px 6px;line-height:1.42}
+  .teaching .lesson-legend,.teaching .lesson-rules{padding-block:4px}
+  .teaching .lesson-tabs button{padding:3px 3px 6px}
+  .teaching .drive-panel .ob-drive{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:3px;align-items:center;padding:5px 6px 1px}
+  .teaching .ob-drive__top{display:contents}.teaching .ob-drive__identity{grid-column:1;grid-row:1}
+  .teaching .ob-drive__instruction,.teaching .ob-drive__identity small{display:none}
+  .teaching .ob-drive__readout{grid-column:3;grid-row:1}
+  .teaching .ob-drive__gearline{grid-column:2;grid-row:1;justify-self:center;margin:0}
+  .teaching .ob-drive__wheel,.teaching .ob-drive__range{grid-column:1/-1}
+  .teaching .ob-drive__range{height:28px;margin-top:1px}
+}
+@media(max-width:1080px){
+  .studio.teaching .studio-desk{grid-template-columns:minmax(0,1fr) 394px}
+  .teaching .studio-brand em{display:none}
+  .teaching .lesson-readings button{gap:3px 6px}
+}
+@media(max-width:940px) and (orientation:portrait),(max-width:760px){
+  .studio.teaching{padding:0 7px 12px}
+  .studio.teaching .studio-head{height:54px;gap:6px}
+  .teaching-title{display:none}
+  .teaching .lesson-view{gap:1px}
+  .teaching .lesson-view button,.teaching .lesson-leave{padding:6px;font-size:12px}
+  .studio.teaching .studio-desk{height:auto;min-height:0;display:flex;flex-direction:column;gap:7px}
+  .studio.teaching .glass-panel,.studio.teaching .lesson-drawing,.studio.teaching .stage-panel{flex:none;height:min(51dvh,calc(77vw + 132px),calc(100dvh - 463px));min-height:310px}
+  .studio.teaching:has(.lesson-pick) .glass-panel,.studio.teaching:has(.lesson-pick) .lesson-drawing,.studio.teaching:has(.lesson-pick) .stage-panel{height:min(51dvh,calc(77vw + 132px),calc(100dvh - 521px))}
+  .studio.teaching .glass-panel{grid-template-rows:32px minmax(100px,1fr) auto auto}
+  .studio.teaching .lesson-place{display:none}
+  .studio.teaching:not([data-screen=photo]) .glass-panel,.studio.teaching:not([data-screen=diagram]) .lesson-drawing{display:none}
+  .studio.teaching .lesson-controls.instruments{padding:7px 9px;gap:6px;flex:0 0 auto}
+  .teaching .lesson-controls .drive-panel__tabs button{font-size:12px}
+  .teaching .lesson-actions button{font-size:12px}
+  .teaching .lesson-drawing header{padding-top:6px}
+  .teaching .lesson-drawing p{padding-block:4px 7px}
+  .teaching .lesson-readings button{font-size:11px}
+  .teaching .lesson-readings small{font-size:10.5px}
+  .teaching .lesson-difference{font-size:11px;padding:5px}
+  .teaching .lesson-difference b{font-size:11px}
+  .lesson-text{min-height:0}.lesson-text h2{font-size:15px}.lesson-text p{font-size:12px}
+  .lesson-readings{padding:4px;gap:3px}.lesson-readings button{font-size:12px;padding:4px 2px}
+  .lesson-readings small{font-size:11px}
+  .lesson-tabs button{font-size:12px;padding-inline:1px}
+  .lesson-actions button{padding:7px 6px}
+}
+@media(max-width:435px) and (orientation:portrait){
+  .studio:not(.teaching) .head-actions{gap:0}
+  .studio:not(.teaching) .view-switch svg{display:none}
+  .studio:not(.teaching) .view-switch button{padding-inline:4px}
+}
+@media(max-width:354px) and (orientation:portrait){
+  .studio .studio-head .head-actions button{min-width:24px}
+  .teaching .lesson-view button,.teaching .lesson-leave{padding:6px 4px}
+  .teaching .studio-brand svg{display:none}
+  .teaching .studio-head .studio-brand{grid-template-columns:0 auto;column-gap:0}
+  .lesson-legend{gap:4px 8px;font-size:11px}
+  .lesson-tabs button{font-size:11px}
+  .lesson-actions button{padding-inline:4px}
+  .teaching .lesson-actions button,.teaching .lesson-difference,.teaching .lesson-difference b{font-size:10.5px}
+  .teaching .lesson-readings button{flex-direction:column;gap:1px;font-size:11px}
+  .teaching .lesson-readings small{font-size:10px}
+  .teaching .lesson-readings strong{font-size:10px}
+  .teaching .lesson-drawing header span{display:none}
+  .teaching .lesson-drawing p{font-size:11px}
+}
+@media(max-height:740px) and (orientation:portrait) and (max-width:630px){
+  .studio.teaching .studio-head{height:43px}
+  .studio.teaching .lesson-controls.instruments{padding-block:5px;gap:4px}
+  .studio.teaching .glass-panel,.studio.teaching:has(.lesson-pick) .glass-panel{min-height:250px;height:clamp(250px,calc(100dvh - 405px),350px)}
+  .studio.teaching .lesson-drawing,.studio.teaching:has(.lesson-pick) .lesson-drawing{min-height:270px;height:clamp(270px,calc(100dvh - 400px),350px)}
+  .teaching .lesson-text p{line-height:1.42}.teaching .lesson-text h2{font-size:14px}
+  .teaching .lesson-drawing header{padding-block:4px 0}.teaching .lesson-legend,.teaching .lesson-rules{padding-block:3px}
+  .teaching .lesson-readings button{flex-direction:row;gap:2px 5px}
+  .teaching .lesson-tabs button{padding-block:4px}
+}
+@media(max-height:660px) and (orientation:landscape) and (min-width:761px){
+  .studio.teaching{padding-top:0}.studio.teaching .studio-head{height:42px}
+  .studio.teaching .studio-desk{height:auto;min-height:0;grid-template-rows:minmax(225px,42dvh) auto}
+  .studio.teaching .lesson-drawing{overflow:auto}
+  .studio.teaching .glass-panel{align-self:start;position:sticky;top:0;height:calc(100dvh - 48px)}
+}

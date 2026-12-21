@@ -1,6 +1,6 @@
 {
   "name": "obscura-view-camera",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "shiftStudyVersion": "0.2.1",
   "description": "Obscura View Camera and Shift Lab, two offline photographic simulators for the web",
   "license": "MIT",
@@ -11,6 +11,7 @@
     "dev": "node build.mjs --serve",
     "build": "tsc --noEmit && node build.mjs",
     "build:offline": "tsc --noEmit && node build-standalone.mjs --large-format",
+    "test:lesson": "node verification/scheimpflug.mjs",
     "build:study": "tsc --noEmit && node build-standalone.mjs --shift-study && node verification/release-file.mjs --shift-study",
     "package:study": "npm run build:study && python -X utf8 package-offline.py dist/暗箱-中画幅移轴对照台.html",
     "package:pair": "npm run build:offline && npm run build:study && node verification/release-file.mjs && python -X utf8 package-offline.py --pair",

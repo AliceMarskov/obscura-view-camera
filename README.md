@@ -6,14 +6,22 @@
 
 | 选择应用 | 在线取景 | 离线下载 | 使用说明 |
 | --- | --- | --- | --- |
-| **大画幅取景台** · 4×5 板机 | [打开取景台](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.0.2/Obscura-4x5-v1.0.2.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.0.2/Obscura-4x5-v1.0.2.html) | [操作与光学](docs/optics.zh-CN.md) · [v1.0.2 正式版](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2) |
+| **大画幅取景台** · 4×5 板机 | [打开取景台](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0.html) | [操作与光学](docs/optics.zh-CN.md) · [v1.1.0 正式版](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0) |
 | **中画幅移轴对照台** · CFV 100C / GFX | [打开对照台](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.html) | [镜头与试拍](docs/shift-lab.zh-CN.md) · [v0.2.1 公开测试](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) |
 
-**两款都想用？** [下载双应用离线包（约 50 MB）](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-4x5-v1.0.2-Shift-Lab-v0.2.1.zip)。完整解压，保留两个 HTML 和同级的 `scenery` 文件夹。在线版和双应用包都可以点左上角「暗箱」切换应用。会留在同一处场景，机位按新应用的预设重新设置。
+**两款都想用？** [下载双应用离线包（约 50 MB）](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip)。完整解压，保留两个 HTML 和同级的 `scenery` 文件夹。在线版和双应用包都可以点左上角「暗箱」切换应用。会留在同一处场景，机位按新应用的预设重新设置。
 
 单独下载的 HTML 可直接打开，单应用 ZIP 解压后也是同一份 HTML。建议用支持 WebGL 2 的桌面浏览器。**手机版试用**，目前仅在电脑上模拟手机竖屏和触控操作。
 
 ## 大画幅取景台 · Obscura View Camera
+
+打开后直接自由取景。需要学习调焦时，点顶栏的「学对焦」或手册里的「开始演示」。[直接进入演示](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus) · [图解与五步操作](docs/focus-lesson.zh-CN.md)
+
+![地磅房的 210 mm 取景与侧视图。游砣和磅单同时合焦，绿色焦面经过 A、B。](docs/images/lesson-desktop.webp)
+
+先分别对焦游砣和磅单，再倾斜前组，观察两次皮腔读数怎样接近。最后收小光圈，看看桌沿何时进入景深。「退出演示」恢复进入前的取景设置。「自己试」中可以重选目标，按「带回取景台」继续拍。
+
+### 三个场景
 
 ![科德角的船库、修灯铺的灯座、货场地磅房的窗户，均为模拟器正像取景](public/manual-scenes.webp)
 
@@ -56,6 +64,7 @@ npm run dev
 | `npm run package:offline` | 4×5 独立 HTML 和 ZIP，含双语手册与校准台 |
 | `npm run package:study` | 中画幅独立 HTML 和 ZIP，含镜头资料与曲线 |
 | `npm run package:pair` | 两份独立 HTML，另生成共用场景素材的双应用 ZIP |
+| `npm run test:lesson` | 从大画幅独立 HTML 的普通取景和英文手册进入教学，核对操作与退出后的状态 |
 | `npm run test:editions` | 生成两份 HTML 后，使用 Edge 检查桌面与手机模拟布局 |
 
 两款应用共用三维场景和几何光学模块，独立构建、编号和发布。新版标签分别用 `large-format-v*` 和 `shift-study-v*`。旧标签 `v0.2.0` 和 `v1.0.0` 均为大画幅版本。

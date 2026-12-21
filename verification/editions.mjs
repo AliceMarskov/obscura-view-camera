@@ -127,6 +127,8 @@ async function run(id,mobile){
     await button('应用与版本').evaluate(el=>el.blur())
     await page.mouse.move(1,1)
     assert.equal(await page.locator(study?'.observer-surfaces':'.systems').count(),0)
+    assert.equal(await page.locator('.teaching,.lesson-controls').count(),0)
+    assert.equal(await button('学对焦').count(),study?0:1)
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
     await shot('home')
     if(!study){

@@ -34,8 +34,16 @@ if(edition.id==='large-format'){
   const guide=html.match(/<meta name="manual-scenes" content="data:image\/webp;base64,([A-Za-z0-9+/=]+)">/)
   assert.ok(guide,'Offline manual is missing its scene illustrations')
   assert.ok(Buffer.from(guide[1],'base64').equals(await readFile('public/manual-scenes.webp')),'Manual images differ')
+  if(!legacy){
+    assert.ok(!html.slice(0,2048).includes('data-focus-lesson'),'Release opens in lesson mode')
+    for(const name of ['manual-focus','manual-plane']){
+      const src=html.split('<meta name="'+name+'" content="data:image/webp;base64,')[1]?.split('"',1)[0]
+      assert.ok(src&&Buffer.from(src,'base64').equals(await readFile('public/'+name+'.webp')),name+' missing or out of date')
+    }
+  }
 }else if(!legacy){
   assert.doesNotMatch(html,/<template id="calibration-screen">/)
+  assert.doesNotMatch(html,/<meta name="manual-(focus|plane|scenes)"/)
 }
 const notices=html.match(/id="third-party-notices">([\s\S]*?)<\/script>/)?.[1]??''
 for(const name of ['LICENSE','ASSETS.md']){

@@ -37,6 +37,7 @@ export function entrySelection() {
 
 export function rememberScene(id:string,shot?:string) {
   const url=new URL(location.href)
+  url.searchParams.delete('lesson')
   const params=standalone?new URLSearchParams(url.hash.slice(1)):url.searchParams
   params.set('scene',id)
   if(shot)params.set('shot',shot)

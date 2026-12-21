@@ -28,7 +28,7 @@ async function copyStatic() {
       .replaceAll(/"\.\/assets\/[^"]+\.(js|css)"/g,src=>src.slice(0,-1)+'?v='+entry.version+'"')
     await writeFile(path.join(directory,entry.template),html)
   }
-  await Promise.all(['calibration.html','public/aperture.svg','public/manual-scenes.webp','LICENSE','ASSETS.md'].map(file=>
+  await Promise.all(['calibration.html','public/aperture.svg','public/manual-scenes.webp','public/manual-focus.webp','public/manual-plane.webp','LICENSE','ASSETS.md'].map(file=>
     copyFile(file,path.join(directory,path.basename(file)))))
   await copyFile('node_modules/meshoptimizer/LICENSE.md',path.join(directory,'meshoptimizer-LICENSE.txt'))
   const target=path.resolve(directory,'scenery')

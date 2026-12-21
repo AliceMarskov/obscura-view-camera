@@ -2,9 +2,17 @@
 
 在浏览器里操作一台 4×5 技术相机。取景从完整毛玻璃开始，前组、后组、皮腔和光圈始终可以调节。切换到「机位」可观察同一套机构、摄影现场和物方焦平面。
 
+## 从自由取景进入教学
+
+[打开取景台](https://alicemarskov.github.io/obscura-view-camera/)后可直接拍摄。点击顶栏的「学对焦」，或打开「手册」点「开始演示」。手机上找学士帽图标。要直接给学生演示，可以分享[地磅房教学链接](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus)。
+
+![两点合焦时的毛玻璃和侧视图](images/lesson-desktop.webp)
+
+[五步图解](focus-lesson.zh-CN.md)会带你从 A、B 两点的皮腔读数出发，在侧视图中找到三面交线 S 和铰链线 H，再用桌沿检查景深。点「退出演示」恢复先前的相机设置，或在「自己试」中选择「带回取景台」沿用练习的结果。
+
 ## 本地运行
 
-从[大画幅发布页](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2)下载 HTML 文件，用支持 WebGL 2 的浏览器打开即可离线使用。科德角海岸救生站、修灯铺、货场地磅房和光路校准台都在同一个文件里，可以单独复制或改名。在线版和双应用包可点左上角「暗箱」切换到[中画幅移轴对照台](shift-lab.zh-CN.md)。
+从[大画幅发布页](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0)下载 HTML 文件，用支持 WebGL 2 的浏览器打开即可离线使用。科德角海岸救生站、修灯铺、货场地磅房和光路校准台都在同一个文件里，可以单独复制或改名。在线版和双应用包可点左上角「暗箱」切换到[中画幅移轴对照台](shift-lab.zh-CN.md)。
 
 从源码重新生成单文件可运行 `npm.cmd run build:offline`，成品在 `dist/暗箱-大画幅取景台.html`。两种语言的手册均可离线阅读。手机版目前为试用版，竖屏操作已在桌面浏览器的手机模拟环境中检查。
 

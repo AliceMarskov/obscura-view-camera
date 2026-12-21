@@ -111,8 +111,11 @@ if(new URLSearchParams(location.search).get('view')==='calibration'){
 const opening=startScene?' data-start-scene="'+startScene+'"':''
 let html=replaceOnce(index,'<html lang="zh-CN">','<html lang="zh-CN" data-standalone data-edition="'+edition.id+'" data-version="'+edition.version+'"'+(officeModel?' data-office-study':'')+opening+'>')
 html=replaceOnce(html,'href="./aperture.svg"','href="'+favicon+'"')
-if(!study)html=replaceOnce(html,'content="./manual-scenes.webp"','content="data:image/webp;base64,'+
-  (await readFile('public/manual-scenes.webp')).toString('base64')+'"')
+if(!study)for(const id of ['scenes','focus','plane']){
+  const name='manual-'+id+'.webp'
+  html=replaceOnce(html,'content="./'+name+'"','content="data:image/webp;base64,'+
+    (await readFile('public/'+name)).toString('base64')+'"')
+}
 html=replaceOnce(html,'<link rel="stylesheet" href="./assets/'+edition.bundle+'.css">',
   '<style id="screen-style">'+files['main.css']+'</style>')
 html=replaceOnce(html,'<script type="module" src="./assets/'+edition.bundle+'.js"></script>',boot)

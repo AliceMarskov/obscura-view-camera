@@ -32,11 +32,9 @@ jobs:
           npm run build
           npm run package:offline
           mkdir -p release
-          if [ "$EDITION" = shift-study ]; then
-            npm run package:study
-            python -X utf8 package-offline.py --pair
-            cp "dist/暗箱-双版本离线包.zip" "release/$PAIR.zip"
-          fi
+          npm run package:study
+          python -X utf8 package-offline.py --pair
+          cp "dist/暗箱-双版本离线包.zip" "release/$PAIR.zip"
           cp "dist/$DOCUMENT.html" "release/$STEM.html"
           cp "dist/$DOCUMENT.zip" "release/$STEM.zip"
           node verification/release-file.mjs "release/$STEM.html" "--$EDITION"
