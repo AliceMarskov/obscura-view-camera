@@ -32,6 +32,12 @@
 
 物距固定在 1.08 m。点「留作 A」，只改光圈。比较瓷口、玻璃罩和线头。对照台会补偿显示亮度，方便观察景深。衍射、真实曝光和镜头像差不在这组模拟范围内。
 
+## GF30 T/S 的移轴边角
+
+在地磅房试拍时，可以结合[四角对照报告](https://alicemarskov.github.io/obscura-view-camera/research/gf30/)查看上移或右移 10 mm、15 mm 后，感光面落在像圈的什么位置。图中斜线区超出了本次原厂 MTF 读图范围。该处数值来自专利模型，尚未用于取景画面。
+
+感谢 anvcor 开源的 [Lens Bench](https://github.com/anvcor/lens-bench) 和 [LensShot](https://github.com/anvcor/lens-shot)。[验证记录](../research/gf30/README.md)列明了实际调用的光学内核、设计参考、来源与限制。
+
 ## 操作要点
 
 - **取景与对焦**　1× 下拖动画面转动相机，点选实物对焦。2×、4× 下拖动只移动放大区域。「保存整幅」始终输出整张画面，长边 1440 像素。

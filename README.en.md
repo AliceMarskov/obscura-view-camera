@@ -33,6 +33,12 @@ Try ten lenses, nine positions and three-frame shift stitching. Compare framing,
 
 [Three comparisons and lens notes](docs/shift-lab.en.md) · [Desktop comparison](docs/images/shift-comparison.webp) · [Portrait phone](docs/images/shift-mobile.webp)
 
+## Lens studies and acknowledgements
+
+[GF30 T/S corner performance at 10 and 15 mm of shift](https://alicemarskov.github.io/obscura-view-camera/research/gf30/#en) · [Methods, data and reproduction](research/gf30/README.en.md)
+
+Thanks to [anvcor](https://github.com/anvcor) for publishing [Lens Bench](https://github.com/anvcor/lens-bench) and [LensShot](https://github.com/anvcor/lens-shot). This study used Lens Bench to trace a Fujifilm patent example. LensShot informed our approach to distinguishing lens and system performance under magnification. The report separates manufacturer data, predictions and independent photographs. Neither application bundles code or lens libraries from these projects.
+
 ## Run from source
 
 Use Node.js 24 and npm. ZIP packaging also requires Python 3.9 or newer.

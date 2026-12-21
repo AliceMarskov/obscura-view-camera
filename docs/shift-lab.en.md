@@ -32,6 +32,12 @@ Both use 3.5 mm of fall at f/8, focused at 3.9 m. Compare the window size, scale
 
 Leave focus at 1.08 m. Save A, then change only 光圈 (aperture). Compare the porcelain rim, glass and cable. Display brightness is held constant to isolate depth of field. This exercise omits diffraction, exposure changes and lens aberrations.
 
+## GF30 T/S corners
+
+Explore [the four corners at 10 and 15 mm of shift](https://alicemarskov.github.io/obscura-view-camera/research/gf30/#en). The hatched area extends past the manufacturer chart samples. The numbers there are estimates from a patent design. Shift Lab does not apply them to the live image.
+
+Thanks to anvcor for [Lens Bench](https://github.com/anvcor/lens-bench) and [LensShot](https://github.com/anvcor/lens-shot). The [technical note](../research/gf30/README.en.md) distinguishes the calculation engine from design references and documents the limits.
+
 ## Controls
 
 | Control | Action |

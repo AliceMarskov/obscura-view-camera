@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GF30 T/S · 移轴后的边角 | Obscura</title>
+<style>
+:root{color-scheme:light;--bg:#f6f4ed;--ink:#232923;--sub:#555c53;--hair:#d0cbbd;--s:#176268;--m:#a34321;--sans:Inter,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;--serif:Georgia,"Songti SC",SimSun,serif;font:16px/1.72 var(--sans);background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure{margin:0}html[lang=zh-CN] [lang=en],html[lang=en] [lang=zh-CN]{display:none}
+button{color:inherit;font:inherit;cursor:pointer;background:none;border:1px solid var(--hair);padding:7px 14px;border-radius:4px}
+button:hover{border-color:var(--ink)}button[aria-pressed=true]{color:var(--bg);background:var(--ink);border-color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid #ae7137;outline-offset:3px}
+a{color:var(--s);text-decoration-thickness:1px;text-underline-offset:.21em}
+header{color:#fcf7eb;background:#202923}
+main,.wrap{max-width:1170px;margin:auto;padding:0 32px}
+nav,.controls,.group,.bar,.key,.line{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav{justify-content:space-between;padding:18px 0;border-bottom:1px solid #ffffff30;font-size:13px}
+nav a{font:italic 22px var(--serif);color:#f0d19a;text-decoration:none}nav button{padding:5px 14px;border-color:#7e8476}
+h1{font:500 clamp(32px,5vw,56px)/1.22 var(--serif);letter-spacing:-.03em;margin:7px 0 14px}
+.lead{max-width:830px;font-size:16px;color:#e5e4d9;line-height:1.75}
+.overline{font:600 12px/1.5 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#dfb678}
+.intro{padding:24px 0 30px}main{padding-bottom:48px}
+article,section{padding:32px 0;border-bottom:1px solid var(--hair)}
+h2{font:600 25px/1.4 var(--serif);margin-bottom:10px}h3{font:600 17px/1.5 var(--sans);margin:14px 0 5px}
+p{max-width:880px}p+p{margin-top:10px}.small,figcaption,footer{font-size:14px;color:var(--sub)}
+.group{gap:5px}.controls{font-size:14px;margin-bottom:12px}.bar{justify-content:space-between;gap:10px 16px;margin-bottom:17px}
+.bar .controls,.bar h2{margin:0}
+.num,table,.metrics,.values,.overline,button{font-variant-numeric:tabular-nums}
+.frame{display:grid;grid-template-columns: minmax(284px,36%) minmax(0,1fr);align-items:center;gap:4%}
+#plate{display:block;width:min(100%,370px);margin:auto}
+.key{gap:5px 18px;line-height:1.58;font-size:13px;color:var(--sub)}
+.key b{display:inline-block;width:19px;vertical-align:middle;border-top:2px solid currentColor;margin-right:6px}
+.key b.dash{border-top-style:dashed}.m{color:var(--m)}.s{color:var(--s)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.metrics>div{border-top:2px solid var(--ink);padding-top:9px}
+.metrics b{font-size:clamp(21px,2.4vw,33px);font-weight:500;letter-spacing:-.04em;display:block;line-height:1.6}
+.metrics span{font-size:13px;line-height:1.5;display:block;color:var(--sub)}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{font-weight:400;line-height:1.48;border-bottom:1px solid var(--hair);padding:10px 6px}
+th{font-size:13px;color:var(--sub)}td:first-child,th:first-child{text-align:left;padding-left:0}
+td:last-child,th:last-child{padding-right:0}tr.active td{background:#dfe8de;font-weight:600}
+.note{background:#ebe7da;padding:13px 16px;font-size:14px;margin:16px 0 0;line-height:1.72}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+svg{display:block;width:100%;font:12px var(--sans);font-variant-numeric:tabular-nums}
+svg text{fill:var(--sub)}.chart{width:100%;padding-top:6px}
+.hint{font-size:14px;color:var(--sub);margin-top:11px}
+footer{padding:24px 0}footer p{max-width:100%}footer .group{margin:9px 0;gap:7px 18px}
+.code{font:13px/1.6 ui-monospace,monospace}
+@media(max-width:840px){.frame,.pair{grid-template-columns:1fr;gap:12px}.wrap,main{padding-inline:22px}#plate{max-width:314px}.frame .key{justify-content:center}.metrics{margin:10px 0 14px}.metrics b{font-size:26px}}
+@media(max-width:540px){.wrap,main{padding-inline:16px}nav{padding-block:10px}.intro{padding:18px 0 24px}article,section{padding-block:23px}h2{font-size:22px}.lead,p{font-size:15px}.overline{font-size:11px}button{min-height:40px;padding-inline:10px}nav button{min-height:34px}.controls{gap:8px 14px}.metrics{gap:8px}.metrics b{font-size:clamp(16px,4.8vw,23px);white-space:nowrap}.metrics span,.key,.small,th,td{font-size:12px}td,th{padding:8px 3px}.key{gap:4px 12px}.note{padding:11px}.frame .key{justify-content:flex-start}#plate{max-width:268px}.all td:nth-child(2),.all th:nth-child(2){display:none}}
+@media print{nav button,.controls{display:none}body{background:white}section,figure,table{break-inside:avoid}header{color:var(--ink);background:white}.lead,.overline,nav a{color:var(--ink)}}
+@media(max-width:540px){h1{font-size:7.15vw}.intro{padding-top:17px}.lead{font-size:14px}#plate{max-width:252px}.metrics b{font-variant-numeric:tabular-nums}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav><a href="https://github.com/AliceMarskov/obscura-view-camera">暗箱　Obscura</a><button type="button" id="lang">English</button></nav>
+<div class="intro"><div class="overline">Shift Lab　 /　 [[镜头研究　01|Optical studies　01]]</div>
+<h1>FUJINON GF30mmF5.6 T/S</h1>
+<p class="lead">[[移轴多出的最后 5 mm，画面边角要付出多少代价？我们复算了富士专利中的一组设计。畸变曲线与专利图吻合，量产镜头移轴后的锐度和失光还缺少同条件实测。|What changes in the last 5 mm of shift? We traced one design from Fujifilm’s patent. Distortion tracks the patent plot closely. Corner contrast and falloff still need a matched test of a production lens.]]</p>
+</div></div></header>
+<main>
+<article>
+<div class="bar"><h2>[[移轴后的四个角|The four corners after shift]]</h2>
+<div class="controls">
+<div class="group" id="axis"><button data-value="rise" aria-pressed="true">[[上移|Rise]]</button><button data-value="right" aria-pressed="false">[[右移|Right]]</button></div>
+<div class="group" id="mm"><button data-value="0" aria-pressed="false">0</button><button data-value="10" aria-pressed="true">10</button><button data-value="15" aria-pressed="false">15</button> mm</div>
+</div></div>
+<p class="small">[[专利模型预测 · 横幅 43.8 × 32.9 mm · 无穷远合焦 · 零倾斜 · 模型全开 f/5.76 · 未作软件校正|Patent model · 43.8 × 32.9 mm landscape · infinity · zero tilt · model wide open at f/5.76 · no software correction]]</p>
+<div class="frame">
+<figure><svg id="plate" viewBox="-50 -50 100 100" role="img" aria-label="Sensor footprint"></svg>
+<div class="key"><span><b></b>[[标称像圈约 Ø85 mm|Rated circle ≈ Ø85 mm]]</span><span class="s"><b class="dash"></b>[[官网读图区至 27 mm|Chart sampled to 27 mm]]</span></div></figure>
+<div aria-live="polite" id="readings"></div>
+</div>
+</article>
+<section>
+<h2>[[从 10 mm 到 15 mm|From 10 mm to 15 mm]]</h2>
+<p>[[横幅时，沿长边移轴比沿短边移轴更早接近像圈边缘。右移 15 mm 时，右上和右下角离光轴最远。这里仍在标称像圈内，但反差会随纹理方向出现明显差异。|In landscape, shifting along the long side reaches farther into the image circle. At 15 mm to the right, both right corners remain inside the rated circle, but the model predicts a growing difference between the two detail orientations.]]</p>
+<div id="all"></div>
+<div class="hint">[[以上为每组最远角。MTF40 表示镜头对 40 线对/mm 纹理的反差传递，S 为弧矢，M 为子午。正畸变为枕形，负畸变为桶形。失光以光轴为基准，数值越大越暗。|Outermost corners. MTF40 is contrast transfer at 40 lp/mm. S is sagittal, M meridional. Positive distortion is pincushion, negative is barrel. Light loss is measured in stops from the optical axis.]]</div>
+</section>
+<section>
+<div class="bar"><h2>[[与富士原厂曲线相差多少？|Comparing Fujifilm’s charts]]</h2>
+<div class="controls"><div class="group" id="freq"><button data-value="10" aria-pressed="false">10</button><button data-value="20" aria-pressed="false">20</button><button data-value="40" aria-pressed="true">40</button> lp/mm</div></div></div>
+<p>[[原厂数据点取自富士产品页，每个频率按两个方向各读 12 个位置。图表到未移轴画幅的角点附近为止。右边的浅色区域只有模型预测，未延长厂商曲线。|Dots come from Fujifilm’s product page, sampled at 12 positions in each orientation per frequency. The chart ends near the unshifted corner. The shaded region contains model estimates only.]]</p>
+<div class="key" style="margin-top:14px"><span>●　[[富士官网读数|Fujifilm chart]]</span><span class="s"><b></b>[[含衍射的模型|Diffraction model]]</span><span class="m"><b class="dash"></b>[[几何模型|Geometric model]]</span></div>
+<div class="pair"><figure><h3>[[弧矢 S|Sagittal S]]</h3><svg class="chart" id="sag" role="img" aria-label="Sagittal MTF"></svg></figure><figure><h3>[[子午 M|Meridional M]]</h3><svg class="chart" id="mer" role="img" aria-label="Meridional MTF"></svg></figure></div>
+<p class="hint">[[图中竖线对应上方所选的最远角，两张图使用同一纵轴。|The vertical marker tracks the selected outer corner. Both plots share a vertical scale.]]</p>
+<div class="note" id="comparison" aria-live="polite"></div>
+<p style="margin-top:14px">[[富士官网没有在这三张图上注明光圈、光谱权重或衍射口径。40 线对/mm 的中心读数约 0.95。以 546.1 nm、f/5.6 的理想圆孔为例，含衍射的理论上限约 0.845。这说明直接比较可能混用了不同定义，无法据此认定厂商算法。|Fujifilm’s plots do not specify aperture, spectral weights or diffraction convention. The centre reads about 0.95 at 40 lp/mm. An ideal circular pupil at f/5.6 and 546.1 nm gives about 0.845 with diffraction. These numbers suggest different conventions. They do not identify Fujifilm’s method.]]</p>
+</section>
+<section>
+<h2>[[畸变与失光要分开看|Distortion and light falloff]]</h2>
+<div class="pair">
+<figure><h3>[[径向畸变 · 相对近轴像高|Radial distortion vs paraxial height]]</h3>
+<svg class="chart" role="img" id="dist" aria-label="Radial distortion"></svg>
+<div class="key"><span class="s"><b></b>[[模型 · e 线|Model · e line]]</span><span>●　[[专利图 12 · d 线，按视场角折算|Patent Fig. 12 · d line, mapped by angle]]</span></div>
+<figcaption style="margin-top:10px">[[畸变在像高约 33.6 mm 处变号。最远角的畸变率接近零时，画面其他位置的直线仍可能弯曲。专利图只用来核验设计。|Distortion changes sign near 33.6 mm. A near-zero value at one corner does not guarantee straight lines across the frame. The patent plot checks the design only.]]</figcaption></figure>
+<figure><h3>[[相对光轴的失光 · EV|Light loss from the optical axis · EV]]</h3>
+<svg class="chart" role="img" id="loss" aria-label="Light loss"></svg>
+<div class="key"><span class="s"><b></b>[[模型 · 光瞳积分|Model · pupil integration]]</span><span class="m"><b class="dash"></b>[[暗箱 0.2.1 · 理想 cos⁴|Shift Lab 0.2.1 · ideal cos⁴]]</span></div>
+<figcaption style="margin-top:10px">[[同一像高下，两种模型的远角相差约一档。比较的是线性照度，屏幕亮度还会受到色调映射影响。尚无同条件的原厂平场数据可用于校准。|The two models differ by about a stop in the far corners. These are linear irradiance ratios before display tone mapping. No corresponding factory flat fields were available for calibration.]]</figcaption></figure>
+</div></section>
+<section>
+<h2>[[哪些结果可以信？|What has been verified?]]</h2>
+<div class="pair"><div>
+<h3>[[富士规格与专利|Specifications and patent]]</h3>
+<p>[[富士公布的量产规格为 11 组 16 片、30 mm、f/5.6、视角 84.7°、最大倍率 0.21×。实施例 4 的片组数相符，另有一块平行玻璃。模型焦距为 30.90 mm，最大倍率约 0.208×，居中画幅计算的对角视角约 82.76°。不能把 109.2° 的专利全视场当作未移轴画幅的视角。|Fujifilm specifies 16 elements in 11 groups, 30 mm, f/5.6, 84.7° and 0.21×. Example 4 has the same grouping plus a plane plate. The model gives 30.90 mm, about 0.208× and 82.76° across a centred sensor. The patent’s 109.2° describes a wider design field.]]</p>
+<h3>[[计算复核|Numerical checks]]</h3>
+<p>[[专利图 12 取 11 个半视场角，d 线畸变的平均绝对差约 0.03 个百分点，接近读图精度。30 线对/mm 与 Lens Bench 所附 CODE V 表相差约 0.59 个百分点，核对范围到 27.39 mm。两项都属于模型核对。|Across 11 semi-field angles the d-line distortion differs from Fig. 12 by about 0.03 percentage points on average, near reading precision. The mean difference from the CODE V table supplied by Lens Bench at 30 lp/mm is 0.59 points through 27.39 mm. Both are checks on a model.]]</p>
+</div><div>
+<h3>[[实物镜头测试|Tests on a physical lens]]</h3>
+<p>[[Jim Kasson 使用 GFX 100 II 实拍。满移轴时，白墙的远侧更暗，直线出现轻微桶形畸变。西门子星测试取的是画面侧边，不能给四角填入 MTF 数值。这些结果只支持趋势，尚未在本项目中采集原始 RAW。|Jim Kasson tested a GF30 on a GFX 100 II. His maximum-shift tests show additional falloff and slight barrel distortion. A Siemens star at the side does not supply numerical corner MTF. This evidence supports trends only. No new RAW files were captured for this study.]]</p>
+<h3>[[对实际拍摄的建议|Practical implication]]</h3>
+<p>[[如果 10 mm 已经够用，先在这里检查最远角。用到 15 mm 时，尤其留意最远两个角的窗格、砖缝和均匀天空。下一步应在同一焦点下拍平场、直线网格和双向斜边，分别检查照度、畸变和分辨率。|If 10 mm fits the composition, inspect those corners first. At 15 mm, check window frames, mortar lines and even skies in the far pair. A matched test should hold focus fixed for flat fields, grids and slanted edges in two orientations.]]</p>
+</div></div>
+<div class="note">[[结论　这些数据适合解释移轴后的变化。暂不把专利模型用作在售镜头的画质标定。两款应用均未更换渲染模型。|Conclusion　The design explains trends. It is not a calibration for a production lens. Neither simulator has changed its rendering model.]]</div>
+</section>
+<footer>
+<h3>[[致谢与复算|Acknowledgements and reproduction]]</h3>
+<p>[[感谢 anvcor 公开光学研究工具。本次直接调用 Lens Bench 的光线追迹和衍射计算，使用其 GF30 专利模型、玻璃色散资料和 CODE V 对照表。LensShot 为局部检查和区分镜头与系统表现提供了设计参考，未参与计算。|Thanks to anvcor for publishing these optical tools. This study used the Lens Bench ray tracer, diffraction calculation, GF30 patent model, dispersion data and CODE V reference. LensShot informed our thinking about local inspection and lens versus system performance. It was not used for these calculations.]]</p>
+<div class="group"><a href="https://github.com/anvcor/lens-bench/tree/e680eb120bc1a343a45c5dd838adaca3091b756b">Lens Bench · GPL-3.0</a><a href="https://github.com/anvcor/lens-shot/tree/61d2b603c6f51403e0ade0fbc64259753240a35f">LensShot · MIT</a><a href="https://github.com/AliceMarskov/obscura-view-camera/tree/main/research/gf30">[[方法与代码|Methods and code]]</a><a href="https://github.com/AliceMarskov/obscura-view-camera/blob/main/research/gf30/corners.csv">[[四角数据|Corner data]] · CSV</a></div>
+<div class="group"><a href="https://www.fujifilm-x.com/global/products/lenses/gf30mmf56-ts/specifications/">[[富士原厂 MTF|Fujifilm MTF]]</a><a href="https://www.fujifilm.com/us/en/news/digital-cameras/fujifilm-unveils-tilt-shift-lenses-for-GFX-System">[[富士像圈规格|Image circle]]</a><a href="https://patentimages.storage.googleapis.com/b5/77/9a/c1fe9ac24a283b/WO2024195273A1.pdf#page=53">WO 2024/195273 A1</a></div>
+<div class="group">Jim Kasson　<a href="https://blog.kasson.com/the-last-word/fujifilm-gf-30-5-6-tilt-shift-lens-on-gfx-100-ii-illumination-falloff/">[[实拍失光|Falloff]]</a><a href="https://blog.kasson.com/gfx-100-ii/fujifilm-30mm-f-5-6-t-s-lens-distortion/">[[实拍畸变|Distortion]]</a><a href="https://blog.kasson.com/gfx-100-ii/fujifilm-gf-30-5-6-tilt-shift-lens-on-gfx-100-ii-siemens-star/">[[西门子星|Siemens star]]</a></div>
+</footer></main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+const $=id=>document.getElementById(id), data=JSON.parse($('data').textContent);
+const [S,M,K,H]=['#176268','#a34321','#232923','#d6d3c9'];
+const ui={axis:'rise',mm:10,freq:40,en:location.hash==='#en'};
+const t=(zh,en)=>ui.en?en:zh;
+const f=(v,n=2)=>v.toFixed(n), sign=(v,n=2)=>(v<0?'−':v>0?'+':'')+f(Math.abs(v),n);
+const label=k=>k==='zero'?t('不移轴','Centred'):k.startsWith('rise')?t('上移 ','Rise ')+k.slice(4)+' mm':t('右移 ','Right ')+k.slice(5)+' mm';
+const code=()=>ui.mm?ui.axis+ui.mm:'zero';
+const rows=k=>data.corners.filter(v=>v.name===k).sort((a,b)=>b.height-a.height);
+const side=(p,near=false)=>p.name==='zero'?t('四角','All four'):p.yShift?t(near?'下方两角':'上方两角',near?'Lower pair':'Upper pair'):t(near?'左侧两角':'右侧两角',near?'Left pair':'Right pair');
+const table=(head,body,kind='')=>'<table class="'+kind+'"><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+body.map(([active,...r])=>'<tr class="'+(active?'active':'')+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function drawFootprint(a){
+  const x=a.xShift-21.9,y=-a.yShift-16.45;
+  const points={TR:[x+43.8,y],TL:[x,y],BR:[x+43.8,y+32.9],BL:[x,y+32.9]};
+  const rect='<rect x="'+x+'" y="'+y+'" width="43.8" height="32.9"';
+  $('plate').innerHTML='<defs><pattern id="hatch" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 2L2 0" stroke="'+M+'" stroke-width=".43"/></pattern><clipPath id="field">'+rect+'/></clipPath></defs>'+
+    '<circle r="42.5" fill="#ebe7db" stroke="#494c47" stroke-width=".4"/><g clip-path="url(#field)"><circle r="42.5" fill="url(#hatch)"/><circle r="27" fill="#d5e4db"/></g>'+
+    '<circle r="27" stroke="'+S+'" stroke-width=".45" stroke-dasharray="1.6 1.3" fill="none"/>'+rect+' stroke="'+K+'" stroke-width=".52" fill="none"/>'+
+    '<path d="M-2.5 0H2.5 M0 -2.5V2.5" stroke="'+K+'" stroke-width=".5"/>'+
+    rows(code()).map(v=>{const [cx,cy]=points[v.corner],color=v.height>27.4?M:K;
+      return '<circle cx="'+cx+'" cy="'+cy+'" r="1.1" fill="'+color+'"/><text x="'+(cx+(v.corner[1]==='L'?4:-4))+'" y="'+(cy+(v.corner[0]==='T'?-2.2:5))+'" text-anchor="middle" style="font-size:4.2px;font-weight:600;fill:'+color+'">'+v.corner+'</text>'}).join('')
+}
+
+function plot(id,series,lo,hi,ticks,precision,shade,marker){
+  const svg=$(id),W=Math.max(252,Math.round(svg.getBoundingClientRect().width)),B=213,X=h=>38+(W-52)*h/43,Y=v=>B-(B-16)*(v-lo)/(hi-lo);
+  svg.setAttribute('viewBox','0 0 '+W+' 263');
+  let out=shade?'<rect x="'+X(27)+'" y="16" width="'+(X(43)-X(27))+'" height="197" fill="#eae6db"/>':'';
+  for(const y of ticks)out+='<path d="M38 '+Y(y)+' H'+X(43)+'" stroke="'+(y===0?'#8b8a7e':H)+'"/><text x="32" y="'+(Y(y)+4)+'" text-anchor="end">'+f(y,precision)+'</text>';
+  for(const h of [0,10,20,30,40])out+='<text x="'+X(h)+'" y="232" text-anchor="middle">'+h+'</text>';
+  out+='<text x="'+X(21.5)+'" y="256" text-anchor="middle">'+t('像高 mm','Image height (mm)')+'</text>';
+  out+='<path d="M'+X(marker)+' 16 V213" stroke="'+K+'" stroke-opacity=".54" stroke-dasharray="2 3"/>';
+  for(const [pts,color,style] of series){
+    if(style==='dots')out+=pts.map(([x,y])=>'<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="3" fill="'+color+'" stroke="#f6f4ed" stroke-width=".8"/>').join('');
+    else out+='<path d="'+pts.map(([x,y],j)=>(j?'L':'M')+X(x)+' '+Y(y)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.2" stroke-linejoin="round" '+(style==='dash'?'stroke-dasharray="6 4"':'')+'/>';
+  }
+  svg.innerHTML=out;
+}
+function paint(){
+ document.documentElement.lang=t('zh-CN','en');
+ document.title=t('GF30 T/S · 移轴后的边角','GF30 T/S · Shifted corners')+' | Obscura';
+ $('lang').textContent=t('English','中文');
+ for(const key of ['axis','mm','freq'])$(key).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===String(ui[key]))));
+ const k=code(),r=rows(k),a=r[0],b=r[3],marker=a.height;
+ drawFootprint(a);
+ const c=(title,value)=>'<div><span>'+title+'</span><b>'+value+'</b></div>';
+ const sm=u=>f(u.S40)+' / '+f(u.M40);
+ $('readings').innerHTML='<h3>'+label(k)+'　·　'+side(a)+'</h3><div class="metrics">'+c(t('最远角像高','Outer radius'),f(a.height)+' mm')+
+   c(t('MTF40 · S / M','MTF40 · S / M'),sm(a))+c(t('较光轴暗','Loss vs axis'),f(a.lossAxis_EV)+' EV')+'</div>'+
+   table([t('角点','Pair'),t('像高','Radius'),t('畸变','Dist.'),t('相对照度','Rel. light'),t('较画心暗','vs centre')],(ui.mm?[a,b]:[a]).map((v,i)=>[false,side(v,i),f(v.height)+' mm',sign(v.distPct)+'%',f(v.RI_axis*100,1)+'%',f(v.lossFrameCenter_EV)+' EV']))+
+   '<p class="hint">'+t('十字是光轴，矩形是正像画幅。斜线区域超出本次原厂图的读数范围。相对照度以光轴为 100%，最后一列改以移轴后的画面中心为基准。','Cross = optical axis. Rectangle = upright frame. Hatching lies beyond our chart readings. Relative light uses the axis as 100%. The last column uses the shifted frame centre instead.')+'</p>'+
+   '<div class="note">'+(ui.mm?t('两侧角点的亮度相差 ','The two pairs of corners differ by ')+f(a.lossAxis_EV-b.lossAxis_EV)+' EV'+t('。远离光轴一侧的 MTF40（S / M）为 ','. Outer MTF40 (S / M) is ')+sm(a)+t('，靠近光轴一侧为 ','. The inner pair gives ')+sm(b)+t('。','.'):t('未移轴时，模型中四个角的像高相同，反差和照度也相同。','With no shift the four corners have equal image height, contrast and illumination in this model.'))+'</div>';
+ $('all').innerHTML=table([t('取景','Framing'),t('像高','Radius'),t('MTF40 · S / M','MTF40 · S / M'),t('畸变','Dist.'),t('失光','Loss')],['zero','rise10','rise15','right10','right15'].map(key=>{
+ const v=rows(key)[0];return [k===key,label(key),f(v.height)+' mm',sm(v),sign(v.distPct)+'%',f(v.lossAxis_EV)+' EV']}),'all');
+ const freq=ui.freq,i=data.constants.frequencies.indexOf(freq);
+ const line=fn=>data.main.map(x=>[x.h,fn(x)]);
+ for(const [id,key] of [['sag','S'],['mer','M']]){
+ const min=freq===40?.2:freq===20?.5:.7;
+ const ticks=freq===40?[.2,.4,.6,.8,1]:freq===20?[.5,.6,.7,.8,.9,1]:[.7,.8,.9,1];
+ plot(id,[[line(v=>v.diff[key][i]),S],[line(v=>v.geo[key][i]),M,'dash'],[data.ref.fuji[freq].map(v=>[v.h,v[key]]),K,'dots']],min,1,ticks,1,true,marker)
+ }
+ const v=data.stats.fuji;
+ $('comparison').textContent=t('在 0–27 mm 范围内，对比 ','Over 0–27 mm at ')+freq+' lp/mm'+t(' 的原厂读数，含衍射模型平均相差 ',' the mean absolute differences are ')+f(v.diff[freq].mae,1)+t(' 个百分点，几何模型平均相差 ',' percentage points with diffraction and ')+f(v.geo[freq].mae,1)+t(' 个百分点。两者使用相同的光瞳和五种波长。',' points for the geometric model. Both use the same pupil and five wavelengths.');
+ const hm=angle=>{
+   const i=data.main.findIndex(t=>t.angle>=angle);
+   if(i<=0)return i===0?0:43;
+   const left=data.main[i-1],right=data.main[i];
+   return left.h+(right.h-left.h)*(angle-left.angle)/(right.angle-left.angle);
+ };
+ plot('dist',[[line(z=>z.dist),S],[data.patent.map(z=>[hm(z.angle),z.dist]),K,'dots']],-1.5,1,[-1.5,-1,-.5,0,.5,1],1,false,marker);
+ plot('loss',[[line(z=>z.loss),S],[line(z=>2*Math.log2(1+(z.h/30)**2)),M,'dash']],0,3.5,[0,1,2,3],0,false,marker)
+}
+for(const key of ['axis','mm','freq'])$(key).addEventListener('click',e=>{
+ const target=e.target.closest('button[data-value]');
+ if(target){ui[key]=key==='axis'?target.dataset.value:Number(target.dataset.value);paint()}
+});
+$('lang').onclick=()=>{ui.en=!ui.en;location.hash=ui.en?'en':'zh';paint()};
+window.addEventListener('hashchange',()=>{ui.en=location.hash==='#en';paint()});
+window.addEventListener('resize',paint);
+paint();
+</script>
+</body>
+</html>

@@ -33,6 +33,12 @@
 
 [三组试拍与镜头资料](docs/shift-lab.zh-CN.md)　·　[桌面双画面](docs/images/shift-comparison.webp)　·　[手机竖屏](docs/images/shift-mobile.webp)
 
+## 镜头研究与致谢
+
+[GF30 T/S 移轴 10 mm、15 mm 后，四个角有什么变化？](https://alicemarskov.github.io/obscura-view-camera/research/gf30/)　·　[方法、数据与复算](research/gf30/README.md)
+
+感谢 [anvcor](https://github.com/anvcor) 公开 [Lens Bench](https://github.com/anvcor/lens-bench) 和 [LensShot](https://github.com/anvcor/lens-shot)。本次研究用 Lens Bench 复算了富士的专利实施例，并参考 LensShot 在放大取景时区分镜头与系统表现的做法。报告分别标明厂商资料、模型预测与第三方实拍。两款应用均未内置这两个工程的代码或镜头库。
+
 ## 从源码运行
 
 安装 Node.js 24 和 npm，打包 ZIP 另需 Python 3.9 或更新版本。
