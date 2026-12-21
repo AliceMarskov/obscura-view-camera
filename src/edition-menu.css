@@ -1,0 +1,22 @@
+h1.edition-brand{position:relative;padding-right:17px}
+h1.edition-brand button.edition-toggle{
+  position:absolute;inset:50% 0 auto;transform:translateY(-50%);width:100%;height:max(100%,40px);
+  border:0;padding:0;background:transparent
+}
+h1.edition-brand .edition-toggle::after{
+  content:"";position:absolute;right:2px;top:40%;width:6px;height:6px;
+  border:solid #d7ba89;border-width:0 1.4px 1.4px 0;transform:rotate(45deg)
+}
+h1.edition-brand .edition-toggle[aria-expanded=true]::after{top:48%;transform:rotate(225deg)}
+h1.edition-brand .edition-nav{
+  position:absolute;top:calc(100% + 10px);left:0;z-index:12;
+  display:grid;min-width:235px;padding:14px 15px 5px;gap:2px;
+  font:400 13px/1.5 var(--sans);letter-spacing:0;color:#ede5d7;
+  border-radius:6px;border:1px solid #5d5247;background:#25221e;box-shadow:0 10px 35px #0006
+}
+.edition-nav>span+span{color:#bdb5a8;font-size:12px;padding-bottom:9px}
+h1 .edition-nav a{
+  display:block;padding:11px 0;color:#f1cc92;border:0;border-top:1px solid #484038;
+  border-radius:0;text-decoration:none
+}
+h1 .edition-nav a:hover{color:#fff2db;text-decoration:underline;text-underline-offset:3px}

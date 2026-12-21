@@ -141,6 +141,9 @@ const displayFragment = `
   varying vec2 pos;
   uniform sampler2D source, preview;
   uniform float preliminary, cone, peaking, focalSquared;
+  uniform int fieldCount;
+  uniform float distortion[11], relativeLight[11];
+  uniform float useLightTable;
   uniform vec2 sourceScale, sourceOffset;
   uniform vec3 center, axisX, axisY, n, filmNormal;
   uniform vec4 filmRect;
@@ -168,11 +171,26 @@ const displayFragment = `
     if(preliminary>0.) c=mix(c,texture2D(preview,at).rgb,preliminary);
     return c;
   }
+  vec2 fieldSample(float h) {
+    float t=clamp(h*.2,0.,float(fieldCount-1));
+    int i=min(int(t),fieldCount-2);
+    return mix(vec2(distortion[i],relativeLight[i]),vec2(distortion[i+1],relativeLight[i+1]),t-float(i));
+  }
   void main(){
     vec3 r = center + (.5-pos.x)*axisX + (.5-pos.y)*axisY;
     float z = dot(n,r);
     float radius = length(r-z*n)/max(z,.001)/cone;
     vec2 sampleAt = (.5+sourceOffset)+(pos-.5)*sourceScale;
+    float profiledLight=1.;
+    if(fieldCount>1) {
+      // Ideal image height is the abscissa of the manufacturer's distortion graph.
+      vec2 mm=vec2(dot(r,axisX),dot(r,axisY))/filmRect.zw;
+      float observed=length(mm)*sqrt(focalSquared)/z;
+      float gain=1.;
+      for(int i=0;i<4;i++)gain=1./(1.+.01*fieldSample(observed*gain).x);
+      sampleAt-=mm*(gain-1.)*sourceScale/filmRect.zw;
+      profiledLight=fieldSample(observed*gain).y;
+    }
     vec3 color = radiance(sampleAt);
     float coverage = 1.-smoothstep(.995,1.005,radius);
     vec2 filmMM=filmRect.xy+(.5-pos)*filmRect.zw;
@@ -197,6 +215,7 @@ const displayFragment = `
     // The reference is fixed at the infinity-conjugate axis for this lens.
     float distanceSquared = dot(r,r);
     float illumination = focalSquared*max(z,0.)*max(dot(r,filmNormal),0.)/(distanceSquared*distanceSquared);
+    if(useLightTable>.5) illumination=profiledLight*focalSquared/(z*z);
     color=(color*illumination+vec3(textured*.0015))*coverage;
     gl_FragColor=vec4(color*vec3(1.+temperature*.15,1.,1.-temperature*.15),1.);
     #include <tonemapping_fragment>
@@ -332,7 +351,9 @@ export class GroundGlass {
         sourceScale: {value: new T.Vector2(1,1)}, sourceOffset: {value: new T.Vector2()},
         center: {value: new T.Vector3()}, axisX: {value: new T.Vector3()},
         axisY: {value: new T.Vector3()}, n: {value: new T.Vector3()}, filmNormal: {value: new T.Vector3()},
-        cone: {value: 1}, focalSquared: {value: initial.focal**2}
+        cone: {value: 1}, focalSquared: {value: initial.focal**2},
+        fieldCount:{value:0}, distortion:{value:new Float32Array(11)},
+        relativeLight:{value:new Float32Array(11)}, useLightTable:{value:0}
       }, depthTest: false, depthWrite: false
     })
     this.quad = new T.Mesh(new T.PlaneGeometry(2, 2), this.display)
@@ -379,8 +400,14 @@ export class GroundGlass {
   setState(r: Rig, wideOpen = this.wideOpen) {
     const aspectChanged = this.state.width !== r.width || this.state.height !== r.height
     this.state = r
-    this.wideOpen = wideOpen
-    this.blades = r.aperture > wideOpen ? 7 : 0
+    this.wideOpen = r.digital?.open ?? wideOpen
+    this.blades = r.aperture > this.wideOpen ? r.digital?.blades ?? 7 : 0
+    this.estimate.uniforms.criterion.value=r.digital?.criterion ?? circleCriterion
+    const u=this.display.uniforms
+    u.fieldCount.value=r.digital?.distortion?.length??0
+    u.useLightTable.value=r.digital?.illumination?1:0
+    if(r.digital?.distortion)u.distortion.value.set(r.digital.distortion)
+    if(r.digital?.illumination)u.relativeLight.value.set(r.digital.illumination)
     this.generation++
     this.full.count = this.crop.count = this.reference.count = 0
     if(this.pin) this.pin.exposure.count=0
@@ -450,8 +477,13 @@ export class GroundGlass {
     const longest = compact ? 1440 : 2048
     const filmAspect = this.state.width / this.state.height
     const maxWidth = Math.min(longest, longest * filmAspect, Math.sqrt((compact ? 1_450_000 : 2_300_000) * filmAspect))
-    const width = Math.max(12, Math.min(Math.floor(maxWidth), Math.round(w * Math.min(devicePixelRatio, 2))))
-    const height = Math.round(width * this.state.height / this.state.width)
+    // A comparison, a single shot and every tile of a stitch use the same
+    // sensor raster. CSS may shrink the presentation without changing sampling.
+    const digitalEdge=1440
+    const width = this.state.digital ? Math.round(digitalEdge*Math.min(1,filmAspect)) :
+      Math.max(12, Math.min(Math.floor(maxWidth), Math.round(w * Math.min(devicePixelRatio, 2))))
+    const height = this.state.digital ? Math.round(digitalEdge*Math.min(1,1/filmAspect)) :
+      Math.round(width * this.state.height / this.state.width)
     if (this.sample.width === width && this.sample.height === height) return
     this.renderer.setSize(width, height, false)
     for (const exposure of [this.full, this.crop]) {
@@ -462,7 +494,7 @@ export class GroundGlass {
     this.sample.setSize(width, height)
     this.reference.average.setSize(width, height)
     this.reference.count = 0
-    const pixelRatio = Math.min(devicePixelRatio, 2)
+    const pixelRatio = this.state.digital ? 1 : Math.min(devicePixelRatio, 2)
     this.estimate.uniforms.texel.value.set(pixelRatio / width, pixelRatio / height)
     this.lastPan = -Infinity
     this.fullCanvas.width = width
@@ -505,6 +537,8 @@ export class GroundGlass {
 
   private accumulate(scene: T.Scene, exposure: Exposure, w: FilmWindow, sample=this.sample) {
     const r = this.state, radius = r.focal / (2 * r.aperture)
+    // Overscan keeps inverse radial sampling inside the rendered field, including the loupe.
+    if(r.digital?.distortion)w={...w,width:w.width+1.6,height:w.height+1.6}
     const i = exposure.count, reference = exposure === this.reference
     const aperture = reference ? {x:0,y:0} : pupilSample(i,this.blades)
     // Each pixel integrates a finite patch of film. Subpixel quadrature also
@@ -519,7 +553,7 @@ export class GroundGlass {
       const {lens, film} = frames(r), u = this.estimate.uniforms
       u.source.value=sample.texture
       u.depthMap.value=sample.depthTexture
-      const dpr=sample===this.sample ? Math.min(devicePixelRatio,2) : 1
+      const dpr=sample===this.sample&&!r.digital ? Math.min(devicePixelRatio,2) : 1
       u.texel.value.set(dpr/sample.width,dpr/sample.height)
       u.unproject.value.copy(camera.projectionMatrixInverse)
       u.lensNormal.value.set(...lens.n)
@@ -541,10 +575,11 @@ export class GroundGlass {
 
   private show(exposure: Exposure, w: FilmWindow, peaking = false, sourceWindow = w, screen = true) {
     const {lens, film} = frames(this.state), u = this.display.uniforms
+    if(this.state.digital?.distortion)sourceWindow={...sourceWindow,width:sourceWindow.width+1.6,height:sourceWindow.height+1.6}
     u.source.value = exposure.average.texture
     u.preview.value = exposure.preview.texture
     u.peaking.value = peaking ? 1 : 0
-    u.textured.value = this.textured && screen && exposure!==this.reference ? 1 : 0
+    u.textured.value = !this.state.digital && this.textured && screen && exposure!==this.reference ? 1 : 0
     u.filmRect.value.set(w.x,w.y,w.width,w.height)
     u.sourceScale.value.set(w.width / sourceWindow.width, w.height / sourceWindow.height)
     u.sourceOffset.value.set((sourceWindow.x - w.x) / sourceWindow.width, (sourceWindow.y - w.y) / sourceWindow.height)
@@ -555,7 +590,7 @@ export class GroundGlass {
     u.n.value.set(...lens.n)
     u.filmNormal.value.set(...film.n)
     u.focalSquared.value = this.state.focal ** 2
-    u.cone.value = this.state.circle / (2 * this.state.focal)
+    u.cone.value = Number.isFinite(this.state.circle) ? this.state.circle / (2 * this.state.focal) : 1e6
     this.pass(this.display, null)
   }
 
@@ -634,7 +669,33 @@ export class GroundGlass {
     this.renderer.domElement.dataset.converged = String(active.count >= goal)
   }
 
-  async captureFullFrame(scene: T.Scene, check?:()=>void) {
+  /** Snapshot both presentations of one converged exposure, without resampling.
+   * Only the digital A/B viewer calls this. The grid remains a separate layer. */
+  snapshot(){
+    if(!this.available||this.pending)throw new Error('请等待画面完成取样')
+    const active=this.zoom===1?this.full:this.crop
+    const window=filmWindow(this.state,this.zoom,this.center)
+    const copy=(peaking:boolean)=>{
+      const source=this.renderer.domElement
+      this.show(active,window,peaking)
+      const photo=document.createElement('canvas')
+      photo.width=source.width
+      photo.height=source.height
+      photo.getContext('2d',{alpha:false,willReadFrequently:true})!.drawImage(source,0,0)
+      return photo
+    }
+    // Finish on the live setting so the stored and displayed frame come
+    // from the same draw, without a second pass through the display shader.
+    return this.peaking ? {clean:copy(false),peaking:copy(true)} : {peaking:copy(true),clean:copy(false)}
+  }
+
+  async captureFullFrame(scene:T.Scene,check?:()=>void){
+    await this.captureCanvas(scene,check)
+    return this.fullCanvas.toDataURL('image/png')
+  }
+
+  /** The returned canvas is borrowed until the next exposure or resize. */
+  async captureCanvas(scene: T.Scene, check?:()=>void) {
     if(this.contextLost)throw new Error('取景画面正在恢复。')
     this.resumeFilmDisplay()
     const generation = this.generation, w = filmWindow(this.state, 1), goal = this.goal(1)
@@ -650,7 +711,7 @@ export class GroundGlass {
     this.show(this.full, w, false, w, false)
     try {
       this.fullContext.drawImage(this.renderer.domElement, 0, 0)
-      return this.fullCanvas.toDataURL('image/png')
+      return this.fullCanvas
     } finally { this.restoreView() }
   }
 

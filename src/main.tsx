@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent} from 'react'
 import {createRoot} from 'react-dom/client'
+import {EditionMenu} from './EditionMenu'
 import {Aperture, BookOpen, Box, Check, ChevronDown, Focus, Frame, GalleryHorizontalEnd, Grid2X2, Maximize2, Minus, Mountain, Plus, RotateCcw, RectangleHorizontal, RectangleVertical, Scan, Waves, Image as PrintIcon, Pin, X, Volume2, VolumeX} from 'lucide-react'
 import {Bench, type Layers, type Standard, type View} from './bench'
 import {createViewRenderer} from './ground-glass'
@@ -23,6 +24,7 @@ import {opticalLines} from './depth-geometry'
 import {soundEnabled,setSoundEnabled,mechanicalSound} from './sound'
 import './style.css'
 
+document.documentElement.dataset.runningEdition='obscura-large-format'
 const entry=entrySelection()
 const startingScene:SceneId=scenePresets.find(scene=>scene.id===entry.scene)?.id??'coast-station'
 if(startingScene==='weighbridge'&&document.documentElement.hasAttribute('data-office-study'))measureOfficeOpening()
@@ -190,7 +192,7 @@ function App(){
   return <>{booting&&<div className="opening-film" role="status">正在准备毛玻璃取景…</div>}
   <div inert={booting} className={'studio'+(largeStage?' stage-first':'')}>
     <header className="studio-head">
-      <h1 className="studio-brand"><Aperture/><span>暗箱</span><em>Obscura</em><small className="mobile-edition">手机版试用</small></h1>
+      <h1 className="studio-brand edition-brand"><Aperture/><span>暗箱</span><em>Obscura</em><small className="mobile-edition">手机版试用</small><EditionMenu scene={sceneId}/></h1>
       <div className="view-switch" role="group" aria-label="主观察窗">
         <button aria-pressed={!largeStage} onClick={()=>setLargeStage(false)}><Scan/>毛玻璃</button>
         <button aria-pressed={largeStage} onClick={()=>setLargeStage(true)}><Box/>机位</button>

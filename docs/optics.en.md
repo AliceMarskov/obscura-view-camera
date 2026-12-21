@@ -1,6 +1,6 @@
-# Field guide · Obscura 1.0
+# Obscura View Camera · 4×5 field guide
 
-[Return to the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [中文与完整推导](optics.zh-CN.md)
+[Open the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [4×5 downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2) · [Shift Lab](shift-lab.en.md) · [中文与完整推导](optics.zh-CN.md)
 
 ![Three tripod stations per scene. Each row shows 90, 150 and 210 mm from left to right. Top to bottom: Cape Cod, lamp shop and weighbridge.](images/nine-frames.webp)
 

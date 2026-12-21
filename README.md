@@ -1,31 +1,41 @@
-# 暗箱 · Obscura View Camera
+# 暗箱 · Obscura
 
-在浏览器里操作一台 4×5 技术相机。看着毛玻璃伸缩皮腔，转动前后组，再从侧面看焦平面怎样穿过实物。桌面版 v1.0.0 已定稿，手机版开放试用。
+在浏览器里操作技术相机。可以从毛玻璃上看焦平面怎样移动，也可以站在同一个位置，比较不同器材能拍进多少景物。
 
-[在线取景](https://alicemarskov.github.io/obscura-view-camera/) · [下载离线 ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/v1.0.0/Obscura-4x5-v1.0.0.zip) · [操作与光学说明](docs/optics.zh-CN.md) · [English](README.en.md)
+[English](README.en.md)　·　[更新记录](CHANGELOG.md)　·　[历次发布](https://github.com/AliceMarskov/obscura-view-camera/releases)
 
-![三处原机位的毛玻璃样片，依次为科德角船库、修灯铺灯座和地磅房窗口](public/manual-scenes.webp)
+| 选择应用 | 在线取景 | 离线下载 | 使用说明 |
+| --- | --- | --- | --- |
+| **大画幅取景台** · 4×5 板机 | [打开取景台](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.0.2/Obscura-4x5-v1.0.2.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.0.2/Obscura-4x5-v1.0.2.html) | [操作与光学](docs/optics.zh-CN.md) · [v1.0.2 正式版](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2) |
+| **中画幅移轴对照台** · CFV 100C / GFX | [打开对照台](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.html) | [镜头与试拍](docs/shift-lab.zh-CN.md) · [v0.2.1 公开测试](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) |
 
-| 拍摄地点 | 第一张可以怎样拍 |
-| --- | --- |
-| [科德角 · 海岸救生站](https://alicemarskov.github.io/obscura-view-camera/?scene=coast-station) | 用 150 mm 保持后背竖直，升高前组，把塔尖和红门一起拍进画面。切到 210 mm 机位，细看檐影里的雪松木瓦。 |
-| [修灯铺](https://alicemarskov.github.io/obscura-view-camera/?scene=lamp-workshop) | 用 210 mm 放大黄铜滚花，沿瓷口扫到台布。全开时微调皮腔，再收到 f/32，看瓷座脚边还有几根纱线清楚。 |
-| [货场地磅房](https://alicemarskov.github.io/obscura-view-camera/?scene=weighbridge) | 用 90 mm 从室内望向货场。换到「210 mm · 秤梁与磅单」，钉住刻线，再把放大镜拖到纸面，比较两处的焦点。 |
+**两款都想用？** [下载双应用离线包（约 50 MB）](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-4x5-v1.0.2-Shift-Lab-v0.2.1.zip)。完整解压，保留两个 HTML 和同级的 `scenery` 文件夹。在线版和双应用包都可以点左上角「暗箱」切换应用。会留在同一处场景，机位按新应用的预设重新设置。
 
-### 打开与取景
+单独下载的 HTML 可直接打开，单应用 ZIP 解压后也是同一份 HTML。建议用支持 WebGL 2 的桌面浏览器。**手机版试用**，目前仅在电脑上模拟手机竖屏和触控操作。
 
-- **电脑。** 在线打开即可使用。要在没有网络的地方拍摄，下载 ZIP，解压后双击「暗箱-大画幅取景台.html」，用支持 WebGL 2 的浏览器打开。也可在发布页直接下载单个 HTML。三处场景、双语手册、校准台和全部运行素材均在文件内。[正式发布页](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/v1.0.0)
-- **手机版试用。** 建议从在线版进入。竖屏时，顶部可切换「毛玻璃」与「机位」，下方滚轮可用手指粗调或精调。当前验证使用桌面浏览器的手机模拟，真机兼容性尚待验证。
-- **第一次调焦。** 需要辨认物体时可切到「正像」，点「全开对焦」，在 2× 或 4× 下拖动画面寻找细节，同时微调皮腔。关掉「全开对焦」检查工作光圈下的景深。「印样」可把完整画面和拍摄参数存为 PNG。
-- **换镜与换机位。** 顶部的镜头选择保留脚架位置。「拍摄机位」会一并恢复镜头和相机设置，修灯铺的「套用取景」则在同一脚架上改变构图。
+## 大画幅取景台 · Obscura View Camera
 
-[桌面界面](docs/images/desktop.webp) · [手机竖屏](docs/images/mobile.webp) · [三支镜头的九张样片](docs/images/nine-frames.webp)
+![科德角的船库、修灯铺的灯座、货场地磅房的窗户，均为模拟器正像取景](public/manual-scenes.webp)
 
-### 模型与开发
+- [科德角](https://alicemarskov.github.io/obscura-view-camera/?scene=coast-station)　保持后背竖直，升高前组纳入塔尖。试着改用整机仰拍，看门框两边的竖线有什么变化。
+- [修灯铺](https://alicemarskov.github.io/obscura-view-camera/?scene=lamp-workshop)　选 210 mm，全开光圈对焦黄铜滚花。放大到 4×，把焦点移向瓷口，再收至 f/32 看台布的纹理。
+- [货场地磅房](https://alicemarskov.github.io/obscura-view-camera/?scene=weighbridge)　选 210 mm 机位，放大秤梁刻线，点「钉住 A」，再拖到磅单。比较伸缩皮腔和前组俯仰对两处清晰度的影响。
 
-采用理想薄透镜和有限孔径。可独立调节前后组的俯仰、摆动与移轴，旋转后背，观察沙姆交线、焦平面、景深及像圈，或横移后组做两张接片。景深按片上 0.10 mm 容许弥散圈计算，未模拟镜头像差和衍射。[模型、公式与验证](docs/optics.zh-CN.md)
+[九张原机位样片](docs/images/nine-frames.webp)　·　[桌面界面](docs/images/desktop.webp)　·　[手机竖屏](docs/images/mobile.webp)　·　[光路校准台](https://alicemarskov.github.io/obscura-view-camera/calibration.html)
 
-开发使用 Node.js 24 和 npm。离线打包还需 Python 3。安装依赖后，运行以下命令。
+## 中画幅移轴对照台 · Obscura Shift Lab
+
+![科德角低机位对照。左边的塔尖超出画面，右边能看见塔尖和门槛](docs/images/shift-coast.webp)
+
+**同样是 55 mm，后退之前还可以做什么？** 左图用 [GFX 转接玛米亚，上移 10 mm](https://alicemarskov.github.io/obscura-view-camera/shift-study.html#scene=coast-station&station=%E4%BD%8E%E6%9C%BA%E4%BD%8D%E7%9C%8B%E5%A1%94%E5%B0%96&lens=m55&shift=10&aperture=8)，已到转接环的行程上限。右图用 [CFV 100C 配技术相机，取景上移 12.6 mm](https://alicemarskov.github.io/obscura-view-camera/shift-study.html#scene=coast-station&station=%E4%BD%8E%E6%9C%BA%E4%BD%8D%E7%9C%8B%E5%A1%94%E5%B0%96&lens=s55&shift=12.6&aperture=8)。两次都保持机身水平，光圈 f/8。点开左图对应的机位，选「留作 A」，再切换到「技术相机」并点「取中间值」，即可并排复拍。
+
+对照台提供九个机位、十支镜头和三张移轴接片。可以比较视角、行程、像圈需求和接片视差。样片均由模拟器生成。原厂曲线只在有资料的范围内供读图参考，不能用样片给真实镜头的边角锐度排名。
+
+[三组试拍与镜头资料](docs/shift-lab.zh-CN.md)　·　[桌面双画面](docs/images/shift-comparison.webp)　·　[手机竖屏](docs/images/shift-mobile.webp)
+
+## 从源码运行
+
+安装 Node.js 24 和 npm，打包 ZIP 另需 Python 3.9 或更新版本。
 
 ```sh
 npm ci
@@ -33,6 +43,15 @@ npm test
 npm run dev
 ```
 
-开发预览在 http://127.0.0.1:5173/ 。`npm run build` 生成可静态托管的网页，`npm run package:offline` 生成并核对 HTML 与 ZIP。两种版本共用同一份场景资产清单。
+开发入口为 [4×5](http://127.0.0.1:5173/) 和 [Shift Lab](http://127.0.0.1:5173/shift-study.html)。`npm run build` 生成静态网站。离线构建也输出到 `dist/`，命令见下表。
 
-原创程序代码采用 MIT 许可。科德角天空所用的摄影素材来自 Poly Haven，采用 CC0。项目图像、烘焙数据和第三方程序的来源见资产说明。[MIT 许可](LICENSE) · [资产来源](ASSETS.md) · [更新记录](CHANGELOG.md)
+| 命令 | 内容 |
+| --- | --- |
+| `npm run package:offline` | 4×5 独立 HTML 和 ZIP，含双语手册与校准台 |
+| `npm run package:study` | 中画幅独立 HTML 和 ZIP，含镜头资料与曲线 |
+| `npm run package:pair` | 两份独立 HTML，另生成共用场景素材的双应用 ZIP |
+| `npm run test:editions` | 生成两份 HTML 后，使用 Edge 检查桌面与手机模拟布局 |
+
+两款应用共用三维场景和几何光学模块，独立构建、编号和发布。新版标签分别用 `large-format-v*` 和 `shift-study-v*`。旧标签 `v0.2.0` 和 `v1.0.0` 均为大画幅版本。
+
+[原创代码 MIT 许可](LICENSE)　·　[素材来源与第三方许可](ASSETS.md)　·　[镜头参数与出处](src/shift-study/profiles.ts)

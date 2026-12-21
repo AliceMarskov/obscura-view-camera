@@ -1,5 +1,23 @@
 # 更新记录 / Changelog
 
+## [大画幅取景台 · View Camera v1.0.2](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2)
+
+大画幅仍使用原来的在线地址。点左上角「暗箱」查看版本，在线版和双应用包可切换到同一场景的移轴对照台。保留独立 HTML、双语手册和光路校准台。更新三处场景的九张样片和竖屏布局。
+
+View Camera keeps its original URL, standalone HTML, bilingual manual and calibration bench. The new menu opens Shift Lab in the same scene on the web and in the combined ZIP. The nine sample frames and portrait layout have been refreshed.
+
+## [中画幅移轴对照台 · Shift Lab v0.2.1](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1)
+
+首次公开测试。提供四类器材、十支镜头、九个机位、A/B 对照、像圈测算和三张接片。新增三组带取景参数的样片和中英文说明，提供独立下载与共用场景的双应用包。两个应用的手机版均为试用版。
+
+First public beta with four equipment groups, ten lenses, nine positions, A/B framing, coverage estimates and three-frame stitching. Includes three reproducible pairs of sample photographs and guides in Chinese and English. Both applications retain mobile preview status.
+
+## 4×5 v1.0.1 与中画幅 v0.2.0 · 本地版本
+
+4×5 与中画幅各自构建、验收和归档。中画幅采用独立的单视图渲染，统一 A/B、整幅与接片的取样尺寸，同步峰值和网格，换镜时保留固定镜头设置。自由机位增加沙丘和室内限位。双版本离线包共用一套场景。
+
+The two camera apps have separate builds, checks and local tags. The shift study keeps a single photographic view, matches comparison and export sampling, synchronizes overlays, preserves lens locking and constrains camera travel. A combined offline package shares one set of scene assets.
+
 ## v1.0.0 · 2026-11-29
 
 桌面正式版定稿。科德角海岸救生站、修灯铺和货场地磅房各有 90、150、210 mm 构图。中英文说明、内置双语手册和实拍样片均来自这三处布景。手机版开放试用，当前验证限于浏览器模拟。

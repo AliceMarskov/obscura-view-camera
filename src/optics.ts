@@ -6,6 +6,11 @@ export type Rig = {
   focal: number; aperture: number; width: number; height: number; circle: number
   /** World position of the unrotated lens standard, in mm. */
   station?: V
+  /** Optional digital capture. Radial tables are sampled every 5 mm from the optical axis. */
+  digital?: {
+    open: number; blades: number; criterion: number
+    distortion?: readonly number[]; illumination?: readonly number[]
+  }
 }
 export const neutral = (): Movement => ({shift: 0, rise: 0, tilt: 0, swing: 0})
 export const initial = (): Rig => ({

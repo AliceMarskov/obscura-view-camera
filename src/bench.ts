@@ -1,7 +1,8 @@
 import * as T from 'three'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js'
-import {applyWindowReflection,workshopLights} from './lamp-light'
+import {applyWindowReflection} from './lamp-light'
+import {illuminate,disposeObjects,configureFilm} from './scene-light'
 import {loadLampRadiance} from './lamp-radiance'
 import {loadProbe} from './environment-probe'
 import {disposeCoastRadiance,unpackCoastRadiance,type CoastRadiance} from './coast-radiance'
@@ -11,7 +12,6 @@ import {CoastCache} from './coast-cache'
 import {releaseSandFields} from './scenes/coast-land'
 import {createScenePreset,lensPresets,type SceneId} from './scenes'
 import {sceneRig} from './equipment'
-import {filmStocks,neutralStock} from './film-stock'
 import {focusSlice} from './focus-slice'
 import {FocusOutline} from './focus-outline'
 import {FocusContour} from './focus-contour'
@@ -24,8 +24,7 @@ import {ProbeSurfaces} from './probe-surfaces'
 import {onSceneryReady,sceneryIsReady,sceneryLoading} from './scenes/photographic'
 import {loadWeighbridge,previousDoorway,weighbridgeDesk,weighbridgeFramings} from './scenes/weighbridge'
 import {weighbridgeSky} from './scenes/weighbridge-sky'
-import {coastSun,coastGroundHeight} from './scenes/coast-land'
-import {coastDaylight} from './scenes/coast-sky'
+import {coastGroundHeight} from './scenes/coast-land'
 import {ObserverGroundGrid} from './observer-grid'
 import {frames,localFrame,objectRay,rotate,sub,tripodPivot,type Frame,type Rig,type V,type Movement} from './optics'
 
@@ -58,46 +57,6 @@ function polygon(points:T.Vector3[],color:number,opacity:number){
   g.add(new T.Mesh(shape,new T.MeshBasicMaterial({color,side:T.DoubleSide,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:1})))
   g.add(segment([...points,points[0]],color))
   return g
-}
-function illuminate(scene:T.Scene) {
-  const sun=new T.DirectionalLight()
-  let windowLights:T.Group|undefined
-  const skylight=new T.HemisphereLight()
-  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
-  scene.add(sun,sun.target,skylight)
-  return (id:SceneId,probeReady=false,shadowSize=sun.shadow.mapSize.x)=>{
-    if(shadowSize!==sun.shadow.mapSize.x||(id!=='coast-station'&&sun.shadow.map)){
-      sun.shadow.map?.dispose()
-      sun.shadow.map=null
-      sun.shadow.mapSize.set(shadowSize,shadowSize)
-      sun.shadow.needsUpdate=true
-    }
-    sun.visible=skylight.visible=id!=='lamp-workshop'&&id!=='weighbridge'
-    if(id==='lamp-workshop'){
-      windowLights??=workshopLights()
-      if(!windowLights.parent)scene.add(windowLights)
-      return
-    }
-    if(windowLights){
-      windowLights.removeFromParent()
-      disposeObjects(windowLights)
-      windowLights=undefined
-    }
-    if(id==='weighbridge')return
-    if(id==='coast-station'){
-      const centre=new T.Vector3(0,2800,2300),span=16600
-      sun.position.copy(centre).addScaledVector(coastSun,32500)
-      sun.target.position.copy(centre)
-      sun.color.setRGB(...coastDaylight.sunRGB);sun.intensity=coastDaylight.sunEnergy
-      Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,near:500,far:65000})
-      sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.000012;sun.shadow.normalBias=.95;sun.shadow.radius=1
-      // Low-frequency fill for the broad sky. The local probe carries the
-      // much larger directional difference between open water and the sun.
-      skylight.color.setRGB(.723,.85,.873);skylight.groundColor.setRGB(.83,.68,.46)
-      skylight.intensity=probeReady?.43:.45
-      return
-    }
-  }
 }
 export class Bench {
   private scene=new T.Scene()
@@ -422,17 +381,13 @@ export class Bench {
     if(id!=='coast-station')this.cameraModel.setGround(groundY)
     this.scene.background=new T.Color(id==='lamp-workshop'?'#97938c':'#e4e5da')
     this.scene.fog=id==='weighbridge'?null:new T.FogExp2(this.subject.spec.background,id==='coast-station'?.000004:.00011)
-    const flags=new URLSearchParams(location.search), raw=flags.get('raw')==='1'
-    this.film.renderer.toneMapping=raw ? T.NoToneMapping : T.AgXToneMapping
-    this.film.setAppearance(raw ? neutralStock : filmStocks[id],!raw && flags.get('grain')!=='0')
+    configureFilm(this.film,this.photoScene,id)
     this.scene.environment=null
     this.photoScene.environment=null
     this.subjectRadiance.forEach(target=>target.dispose());this.subjectRadiance=[]
-    this.photoScene.environmentIntensity=id==='coast-station'?.235:1
     this.scene.environmentIntensity=this.photoScene.environmentIntensity
     this.camera.far=id==='coast-station'?12000000:480000
     this.camera.updateProjectionMatrix()
-    this.film.renderer.toneMappingExposure=id==='weighbridge'?2**1.55:id==='coast-station'?1.25:1.82
   }
   private setCameraEnvironment(texture:T.Texture){
     this.cameraModel.group.traverse(object=>{
@@ -767,21 +722,5 @@ export class Bench {
       if(object instanceof T.SpotLight||object instanceof T.DirectionalLight)object.shadow.dispose()
     })
     this.environmentMap?.dispose();this.film.dispose()
-  }
-}
-function disposeObjects(group:T.Object3D,closeImages=true){
-  const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>(),textures=new Set<T.Texture>()
-  group.traverse(o=>{
-    if(!(o instanceof T.Mesh||o instanceof T.Line||o instanceof T.Points))return
-    geometries.add(o.geometry)
-    for(const m of Array.isArray(o.material)?o.material:[o.material]){
-      materials.add(m)
-      for(const value of Object.values(m))if(value instanceof T.Texture)textures.add(value)
-    }
-  })
-  geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose())
-  for(const texture of textures){
-    texture.dispose()
-    if(closeImages&&typeof ImageBitmap!=='undefined'&&texture.image instanceof ImageBitmap)texture.image.close()
   }
 }

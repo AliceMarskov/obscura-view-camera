@@ -3,10 +3,14 @@ import {readFile,stat} from 'node:fs/promises'
 import {createHash} from 'node:crypto'
 import {gunzipSync} from 'node:zlib'
 import {sceneryAssets} from '../scenery-assets.mjs'
+import {selectEdition,checkProgram} from '../editions.mjs'
 
-const file=process.argv[2]||'dist/暗箱-大画幅取景台.html'
+const edition=selectEdition(process.argv.slice(2))
+const args=process.argv.slice(2).filter(arg=>!['--shift-study','--large-format'].includes(arg))
+const file=args.shift()||'dist/'+edition.file
 const bytes=await readFile(file),html=bytes.toString('utf8')
-const [comparison,baseline]=process.argv.slice(3)
+const checksum=createHash('sha256').update(bytes).digest('hex')
+const [comparison,baseline]=args
 // The project-wide ceiling is separate from comparison with the last build.
 const budget=106_000_000
 if(comparison!=='--smaller-than')
@@ -17,11 +21,22 @@ if(comparison){
   if(comparison==='--smaller-than')assert.ok(delta<0,'The trial must be smaller than the archived edition')
   console.log(`Previous ${previous} bytes; change ${delta>=0?'+':''}${delta} bytes (${(100*delta/previous).toFixed(2)}%)`)
 }
-assert.match(html,/<html lang="zh-CN" data-standalone(?: data-office-study)?(?: data-start-scene="(?:coast-station|lamp-workshop|weighbridge)")?>/)
-assert.match(html,/<template id="calibration-screen">/)
-const guide=html.match(/<meta name="manual-scenes" content="data:image\/webp;base64,([A-Za-z0-9+/=]+)">/)
-assert.ok(guide,'Offline manual is missing its scene illustrations')
-assert.ok(Buffer.from(guide[1],'base64').equals(await readFile('public/manual-scenes.webp')),'Manual images differ')
+assert.ok(html.includes('<title>'+edition.title+'</title>'),'Wrong edition title: expected '+edition.id)
+const legacy=checksum===edition.legacy
+if(!legacy){
+  assert.ok(html.includes('<html lang="zh-CN" data-standalone data-edition="'+edition.id+'" data-version="'+edition.version+'"'),'Wrong edition or version')
+  const code=html.match(/<script type="application\/gzip" id="workbench-program">([A-Za-z0-9+/=]+)<\/script>/)
+  assert.ok(code,'Missing application bundle')
+  checkProgram(edition,gunzipSync(Buffer.from(code[1],'base64')).toString('utf8'))
+}
+if(edition.id==='large-format'){
+  assert.match(html,/<template id="calibration-screen">/)
+  const guide=html.match(/<meta name="manual-scenes" content="data:image\/webp;base64,([A-Za-z0-9+/=]+)">/)
+  assert.ok(guide,'Offline manual is missing its scene illustrations')
+  assert.ok(Buffer.from(guide[1],'base64').equals(await readFile('public/manual-scenes.webp')),'Manual images differ')
+}else if(!legacy){
+  assert.doesNotMatch(html,/<template id="calibration-screen">/)
+}
 const notices=html.match(/id="third-party-notices">([\s\S]*?)<\/script>/)?.[1]??''
 for(const name of ['LICENSE','ASSETS.md']){
   const text=(await readFile(name,'utf8')).trim().replaceAll('\r\n','\n')
@@ -53,4 +68,4 @@ for(const [file,url] of Object.entries(assets)){
   }
   assert.ok(decoded.equals(await readFile('public/'+file.slice(2))),`Changed bytes: ${file}`)
 }
-console.log(`${bytes.length} bytes · ${Object.keys(assets).length} embedded assets · SHA-256 ${createHash('sha256').update(bytes).digest('hex')}`)
+console.log(`${edition.id} ${legacy?'baseline':edition.version} · ${bytes.length} bytes · ${Object.keys(assets).length} embedded assets · SHA-256 ${checksum}`)

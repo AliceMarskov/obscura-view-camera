@@ -4,7 +4,7 @@
 
 ## 本地运行
 
-从[正式发布页](https://github.com/AliceMarskov/obscura-view-camera/releases)下载 HTML 文件，用支持 WebGL 2 的浏览器双击打开即可离线使用。科德角海岸救生站、修灯铺、货场地磅房和光路校准台都在同一个文件里，可以单独复制或改名。
+从[大画幅发布页](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.0.2)下载 HTML 文件，用支持 WebGL 2 的浏览器打开即可离线使用。科德角海岸救生站、修灯铺、货场地磅房和光路校准台都在同一个文件里，可以单独复制或改名。在线版和双应用包可点左上角「暗箱」切换到[中画幅移轴对照台](shift-lab.zh-CN.md)。
 
 从源码重新生成单文件可运行 `npm.cmd run build:offline`，成品在 `dist/暗箱-大画幅取景台.html`。两种语言的手册均可离线阅读。手机版目前为试用版，竖屏操作已在桌面浏览器的手机模拟环境中检查。
 

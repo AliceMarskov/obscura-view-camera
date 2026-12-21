@@ -1,7 +1,8 @@
 {
   "name": "obscura-view-camera",
-  "version": "1.0.0",
-  "description": "An offline 4×5 view camera and geometric optics workbench",
+  "version": "1.0.2",
+  "shiftStudyVersion": "0.2.1",
+  "description": "Obscura View Camera and Shift Lab, two offline photographic simulators for the web",
   "license": "MIT",
   "repository": {"type": "git", "url": "https://github.com/AliceMarskov/obscura-view-camera.git"},
   "private": true,
@@ -9,7 +10,11 @@
   "scripts": {
     "dev": "node build.mjs --serve",
     "build": "tsc --noEmit && node build.mjs",
-    "build:offline": "tsc --noEmit && node build-standalone.mjs",
+    "build:offline": "tsc --noEmit && node build-standalone.mjs --large-format",
+    "build:study": "tsc --noEmit && node build-standalone.mjs --shift-study && node verification/release-file.mjs --shift-study",
+    "package:study": "npm run build:study && python -X utf8 package-offline.py dist/暗箱-中画幅移轴对照台.html",
+    "package:pair": "npm run build:offline && npm run build:study && node verification/release-file.mjs && python -X utf8 package-offline.py --pair",
+    "test:editions": "node verification/editions.mjs",
     "package:offline": "npm run build:offline && node verification/release-file.mjs && python -X utf8 package-offline.py dist/暗箱-大画幅取景台.html && npm run audit:package",
     "audit:package": "python -X utf8 verification/package-inventory.py dist/暗箱-大画幅取景台.html",
     "test": "node --experimental-strip-types --test test/*.test.mjs"
