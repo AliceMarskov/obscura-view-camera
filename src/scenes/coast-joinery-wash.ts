@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {sceneryLoading} from './photographic.ts'
+import {binaryAsset} from './photographic.ts'
 
 // Fixed-point smooth interpolation. All intermediate products fit exactly
 // in a JS number and match the offline baker, including half-way roundings.
@@ -71,9 +71,9 @@ export function joineryWashTexture(){
   if(typeof document!=='undefined'){
     let disposed=false
     map.addEventListener('dispose',()=>{disposed=true})
-    new T.FileLoader(sceneryLoading).setResponseType('arraybuffer').load('./scenery/coast-joinery-wash.bin',bytes=>{
+    void binaryAsset('coast-joinery-wash.bin',bytes=>{
       if(disposed)return
-      map.image=decodeJoineryWash(bytes as ArrayBuffer);map.needsUpdate=true
+      map.image=decodeJoineryWash(bytes);map.needsUpdate=true
     })
   }
   return map

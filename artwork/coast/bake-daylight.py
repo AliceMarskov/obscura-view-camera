@@ -1,7 +1,8 @@
-"""Two Cycles light transports on the real station, normalized against open sand.
+"""Two Cycles light transports on the real station.
 
 One pass lights the set with the sky. A second isolates diffuse solar bounces.
 The browser supplies the direct sun, optical projection, and specular reflection.
+Use --outer for the remaining diffuse charts and --meter-views for checks.
 """
 from pathlib import Path
 import json
@@ -225,7 +226,7 @@ mesh_object('Open-sand reference west',[(25,-12,1),(25,-12.1,1),(25,-12.1,1.1),(
 mesh_object('Open-sand reference soffit',[(25,-13,3.25),(25.1,-13,3.25),(25.1,-13.1,3.25),(25,-13.1,3.25)],[(0,1,2),(0,2,3)],'cedar')
 # The runtime environment probe is beside the building at 1.45 m. An
 # up-facing card there establishes its irradiance for the ground transfer.
-if canopy:
+if canopy and not {'--meter-views','--outer'}.intersection(sys.argv):
     canopy.save(folder)
     del canopy
 mesh_object('Probe reference',[(-.33,-.55,1.45),(-.27,-.55,1.45),(-.27,-.49,1.45),(-.33,-.49,1.45)],[(0,1,2),(0,2,3)],'cedar')
@@ -280,6 +281,10 @@ keys=['DiffDir','DiffInd','Position','IndexOB','Normal']
 for i,key in enumerate(keys):
     if i:target.file_slots.new(key)
     nt.links.new(layer.outputs[key],target.inputs[i])
+if '--meter-views' in sys.argv:
+    from meter_views import capture_views
+    capture_views(folder,scene,cam,sun_data,bg,target,daylight,sand_socket)
+    sys.exit(0)
 def survey_view(eye,forward,width,height,span,right=None):
     cam.location=eye
     if right is not None:
@@ -314,6 +319,12 @@ def capture(key,eye,forward,width,height,span,right=None,guide_relief=False):
         combined=denoise(combined)
     return np.maximum(combined,0),position
 
+if '--outer' in sys.argv:
+    from coarse_daylight import capture_outer
+    scene.render.use_persistent_data=True
+    scene.cycles.samples=128
+    capture_outer(scene,folder,capture,read_pass)
+    sys.exit(0)
 def reference(key,eye,direction):
     gain,_=capture(key,eye,direction,48,48,.055)
     return np.median(gain[8:-8,8:-8],axis=(0,1))

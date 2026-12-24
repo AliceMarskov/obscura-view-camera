@@ -43,12 +43,16 @@ const crestFans:Stand[]=[
 export const sandCatchingStands=stands.flatMap(([x,z,rx,rz,,,,height])=>
   height?[{x,z,rx,rz,height}]:[])
 
-export function duneEdgeGrass(ground:(x:number,z:number)=>number,random:()=>number,grass:T.MeshPhysicalMaterial){
-  const buffers=new Map<string,GrassMesh>(),tau=2*Math.PI
+export function edgeMaterials(grass:T.MeshPhysicalMaterial){
   const greenMaterial=grass.clone(),strawMaterial=grass.clone()
   greenMaterial.name='Marram · living folded leaves';greenMaterial.roughness=.36;greenMaterial.userData.coastBake='grass-live'
   strawMaterial.name='Marram · weathered straw';strawMaterial.roughness=.57;strawMaterial.anisotropy=.64;strawMaterial.userData.coastBake='grass-dry'
   greenMaterial.onBeforeCompile=strawMaterial.onBeforeCompile=grass.onBeforeCompile
+  return {greenMaterial,strawMaterial}
+}
+export function duneEdgeGrass(ground:(x:number,z:number)=>number,random:()=>number,grass:T.MeshPhysicalMaterial,edge=edgeMaterials(grass)){
+  const buffers=new Map<string,GrassMesh>(),tau=2*Math.PI
+  const {greenMaterial,strawMaterial}=edge
   const base=new T.Color(),tip=new T.Color(),colour=new T.Color()
   function ribbon(buf:GrassMesh,x:number,z:number,angle:number,length:number,live:boolean,old:boolean,exposed:boolean){
     const first=buf.position.length/3,root=ground(x,z)-16,dx=Math.cos(angle),dz=Math.sin(angle)

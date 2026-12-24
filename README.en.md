@@ -4,18 +4,30 @@ Learn how a view camera focuses, then try the same scene with a digital back or 
 
 [中文](README.md) · [Changelog](CHANGELOG.md) · [All releases](https://github.com/AliceMarskov/obscura-view-camera/releases)
 
-| Application | Open in browser | Offline downloads | Guides and releases |
+**Start with Original.** Both web apps use the original textures. Select 暗箱 in the upper left to switch cameras in the same scene. The other app opens at its own starting position.
+
+| Application | Open in browser | Original · default | Compact · optional |
 | --- | --- | --- | --- |
-| **View Camera** · 4×5 | [Open View Camera](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0.html) | [Field guide](docs/optics.en.md) · [v1.1.0 stable](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0) |
-| **Shift Lab** · CFV 100C / GFX | [Open Shift Lab](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.2.1/Obscura-Shift-Lab-v0.2.1.html) | [Lenses and examples](docs/shift-lab.en.md) · [v0.2.1 public beta](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) |
+| [**View Camera 1.2.0**](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.2.0) · stable | [Shoot in 4×5](https://alicemarskov.github.io/obscura-view-camera/) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0-Compact.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0-Compact.html) |
+| [**Shift Lab 0.3.0**](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.3.0) · public beta | [CFV 100C / GFX](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.3.0/Obscura-Shift-Lab-v0.3.0.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.3.0/Obscura-Shift-Lab-v0.3.0.html) | [ZIP](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.3.0/Obscura-Shift-Lab-v0.3.0-Compact.zip) · [HTML](https://github.com/AliceMarskov/obscura-view-camera/releases/download/shift-study-v0.3.0/Obscura-Shift-Lab-v0.3.0-Compact.html) |
+| **Both applications** | Shared scenery | [ZIP · about 50 MB](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0-Shift-Lab-v0.3.0.zip) | [ZIP · about 40 MB](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0-Shift-Lab-v0.3.0-Compact.zip) |
 
-**Want both?** [Download the combined ZIP (about 50 MB)](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip). Extract it in full and keep both HTML files beside the `scenery` folder. In the combined package or online, click 暗箱 in the upper left to switch apps. The other app opens the same scene at its own starting position.
-
-Each individual ZIP contains the same self-contained HTML offered separately. Open it in a desktop browser with WebGL 2. **Mobile support is in preview.** Portrait layout and touch controls have been checked in desktop emulation only. The controls are in Chinese. Both guides include English instructions, and View Camera has an English in-app manual.
+- **Offline use.** Open a single HTML directly or extract its ZIP. A combined ZIP contains two launchers and a shared `scenery` folder. Keep them together and extract each profile to a separate folder.
+- **When to choose Compact.** Files marked `-Compact` save bandwidth and require AVIF decoding. Selected colour and glass reflection maps use lossy compression. Camera movements, geometry, optics and texture dimensions are identical. For close inspection, choose Original. [Asset and build guide](docs/asset-delivery.md)
+- Use a WebGL 2 browser. The controls are in Chinese. Select the book icon and choose English. [View Camera manual](docs/images/board-help-en.webp) · [Shift Lab manual](docs/images/shift-help-en.webp)
+- **Mobile support is in preview.** Portrait and touch behavior have been checked in desktop emulation only.
 
 ## View Camera · 4×5
 
-View Camera opens in free shooting mode. Choose the graduation cap (学对焦) or **Start lesson** in the English field manual for a guided exercise. [Start directly](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus) · [Illustrated five-step guide](docs/focus-lesson.en.md)
+The camera opens in free shooting mode. Choose the graduation cap (实拍课) or follow a link below.
+
+| Location | Movement | What to look for |
+| --- | --- | --- |
+| [Weighbridge](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus) | 210 mm · front tilt | Focus the weight and ticket together, then stop down to check the desk edge |
+| [Lamp repair shop](https://alicemarskov.github.io/obscura-view-camera/?lesson=swing) | 210 mm · front swing | Turn the plane of focus across the brass knurl, ceramic rim and wire end |
+| [Cape Cod](https://alicemarskov.github.io/obscura-view-camera/?lesson=rise) | 150 mm · perspective | Match headroom above the tower and compare the door jambs with pitch and rise |
+
+[Three exercises and stitching](docs/field-exercises.en.md) · [Five steps to two-point focus](docs/focus-lesson.en.md) · [Field guide](docs/optics.en.md)
 
 ![The weight and ticket in focus on a 210 mm lens. The green line in the side view passes through A and B.](docs/images/lesson-desktop.webp)
 
@@ -37,7 +49,7 @@ Compare the bellows settings for two details, adjust front tilt to bring the rea
 
 **How much rise does this shot need?** On the left, the [GFX with an adapted Mamiya 55 mm](https://alicemarskov.github.io/obscura-view-camera/shift-study.html#scene=coast-station&station=%E4%BD%8E%E6%9C%BA%E4%BD%8D%E7%9C%8B%E5%A1%94%E5%B0%96&lens=m55&shift=10&aperture=8) reaches the adapter’s 10 mm limit. On the right, a [CFV 100C on a technical camera](https://alicemarskov.github.io/obscura-view-camera/shift-study.html#scene=coast-station&station=%E4%BD%8E%E6%9C%BA%E4%BD%8D%E7%9C%8B%E5%A1%94%E5%B0%96&lens=s55&shift=12.6&aperture=8) uses 12.6 mm of upward framing with a fixed 55 mm lens. Both cameras are level at f/8. Open the first setup, choose 留作 A (save A), select 技术相机 (technical camera), then click 取中间值 (midpoint) to compare the two.
 
-Try ten lenses, nine positions and three-frame shift stitching. Compare framing, mechanical travel, image-circle requirements and parallax. All photographs shown here are simulator outputs. Published lens curves are provided for reference only within their sampled ranges. These images cannot establish the corner sharpness of a physical lens.
+Try ten lenses and nine positions. Open 对照读数 to compare support and entrance-pupil positions, travel and coverage. Repeat the first composition with a different lens. Choose 三张接片 to compare moving the lens with moving the back. All photographs shown here are simulator outputs. Published lens curves are provided for reference only within their sampled ranges. These images cannot establish the corner sharpness of a physical lens.
 
 [Three comparisons and lens notes](docs/shift-lab.en.md) · [Desktop comparison](docs/images/shift-comparison.webp) · [Portrait phone](docs/images/shift-mobile.webp)
 
@@ -62,10 +74,21 @@ Open [View Camera](http://127.0.0.1:5173/) or [Shift Lab](http://127.0.0.1:5173/
 | Command | Output |
 | --- | --- |
 | `npm run package:offline` | View Camera HTML and ZIP with the bilingual manual and calibration bench |
-| `npm run package:study` | Shift Lab HTML and ZIP with lens notes and charts |
+| `npm run package:study` | Shift Lab HTML and ZIP with the bilingual guide, lens notes and charts |
 | `npm run package:pair` | Two standalone HTML files plus a combined ZIP with shared scenery |
+| `npm run package:compact` | Build individual HTML files and ZIPs and the combined Compact ZIP in `dist/compact/` |
+| `npm run package:release` | Build and verify all offline files for both apps and both profiles |
+| `npm run audit:site` | Check the exact files for static hosting, excluding old packages and inactive scenes |
 | `npm run test:lesson` | Enter the lesson from the camera and the English manual. Verify all five steps and restoration of the previous view. |
 | `npm run test:editions` | Edge tests for desktop and emulated mobile after building both HTML files |
+| `npm run preview` | Serve the built site on loopback port 18735, including the desktop sand cache |
+| `npm run test:overview` | Check failed sunlight and wood textures, retry, peaking and framing |
+| `npm run test:compose` | Rotate the back and check the GPU response at 10 Mbps and 80 ms latency |
+| `npm run test:storage` | Test sharing, clearing and recovery of the sand cache |
+
+On the web, Cape Cod opens with an interactive 3D view while eight texture layers load. When the “构图预览” label disappears, precise focus, loupes, peaking and output are available. Standalone files load full detail directly. Keep the shared `scenery` directory next to both launchers when extracting the paired download.
+
+The desktop site caches up to 14 MB of computed sand data after the first complete exposure. Open the top-left application menu and choose “清除” to clear it. Both applications share the entry. Mobile and offline versions skip this cache. An outdated, unreadable or 30-day-old entry triggers fresh calculation. See [loading and return visits](docs/loading.md).
 
 The applications share a geometry engine and scene assets. Each has its own entry point, build, version and release tag series, `large-format-v*` and `shift-study-v*`. The legacy tags `v0.2.0` and `v1.0.0` refer to View Camera.
 

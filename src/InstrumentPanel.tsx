@@ -14,6 +14,7 @@ type Props = {
   move: (side: Standard, k: keyof Movement, v: number) => void
   body: (k: BodyKey, v: number) => void
   reset: () => void
+  composing?:boolean
 }
 const movements = [
   ['tilt','俯仰','TILT',18,'°'], ['swing','摆动','SWING',18,'°'],
@@ -26,7 +27,7 @@ function reading(field: Parameter) {
   return field.value.toFixed(field.step === .01 ? 2 : 1) + (field.unit === '°' ? '°' : ' mm')
 }
 
-export function InstrumentPanel({rig,tab,axis,defaultExtension,defaultAperture,onTab,onAxis,move,body,reset}: Props) {
+export function InstrumentPanel({rig,tab,axis,defaultExtension,defaultAperture,onTab,onAxis,move,body,reset,composing}: Props) {
   const [choice,setChoice] = useState<{tab:ControlTab; auxiliary:BodyKey} | null>(null)
   const [gear,setGear] = useState<DriveGear>('coarse')
   const [lo,hi] = extensionLimits(rig.focal), stops = lensFor(rig).apertures
@@ -43,7 +44,7 @@ export function InstrumentPanel({rig,tab,axis,defaultExtension,defaultAperture,o
     bellows,aperture
   ]
   const selected = choice?.tab === tab ? choice.auxiliary : tab === 'body' ? 'extension' : axis
-  const field = fields.find(f=>f.id===selected) ?? fields[0]
+  const field = fields.find(f=>f.id===(composing&&selected==='extension'?'pitch':selected)) ?? fields[0]
   function select(p: Parameter) {
     if (p.id==='extension'||p.id==='aperture'||p.id==='pitch'||p.id==='yaw') setChoice({tab,auxiliary:p.id})
     else { setChoice(null); onAxis(p.id) }
@@ -53,10 +54,10 @@ export function InstrumentPanel({rig,tab,axis,defaultExtension,defaultAperture,o
     <div className="drive-panel__head"><h2>机构调节</h2>
       <button className="drive-panel__reset" onClick={()=>{setChoice(null);reset()}} title="恢复当前场景的起始机位与设置"><RotateCcw size={13}/>复位</button></div>
     <div className="drive-panel__tabs" role="group" aria-label="调节部位">
-      {tabs.map(([id,label,Icon])=><button key={id} aria-pressed={tab===id} onClick={()=>{setChoice(null);onTab(id)}}><Icon size={14}/>{label}</button>)}
+      {tabs.map(([id,label,Icon])=><button key={id} aria-pressed={tab===id} onClick={()=>{setChoice(composing&&id==='body'?{tab:'body',auxiliary:'pitch'}:null);onTab(id)}}><Icon size={14}/>{label}</button>)}
     </div>
     <div className="drive-panel__fields" role="group" aria-label="选择调节参数" data-count={fields.length}>
-      {fields.map(f=><button type="button" key={f.id} aria-label={'选择'+f.name} aria-description={reading(f)} title={f.name+' '+reading(f)} aria-pressed={f.id===field.id}
+      {fields.map(f=><button type="button" key={f.id} disabled={composing&&f.id==='extension'} aria-label={'选择'+f.name} aria-description={reading(f)} title={f.name+' '+reading(f)} aria-pressed={f.id===field.id}
         onClick={()=>select(f)}><span>{f.name}</span><b>{reading(f)}</b></button>)}
     </div>
     <Dial key={tab+':'+field.id+':'+rig.focal} {...field} gear={gear} onGear={setGear}/>

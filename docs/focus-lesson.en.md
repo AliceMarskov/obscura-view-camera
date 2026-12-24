@@ -2,7 +2,7 @@
 
 [Open View Camera](https://alicemarskov.github.io/obscura-view-camera/) · [Start the lesson](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus) · [中文](focus-lesson.zh-CN.md) · [Field guide](optics.en.md)
 
-The camera opens in free shooting mode. Select **学对焦** (the graduation cap), or open 手册, choose English and select **Start lesson**. This exercise uses a 210 mm lens at the weighbridge. The tripod and the back stay fixed. The front tilts about the lens centre. Each step loads its own starting settings.
+The camera opens in free shooting mode. Select **实拍课 → 前组俯仰**, or open 手册, choose English and select **Start lesson**. This exercise uses a 210 mm lens at the weighbridge. The tripod and the back stay fixed. The front tilts about the lens centre. Each step loads its own starting settings. [Continue to swing and perspective](field-exercises.en.md)
 
 ![The weight and ticket in focus, with the side view to the right](images/lesson-desktop.webp)
 

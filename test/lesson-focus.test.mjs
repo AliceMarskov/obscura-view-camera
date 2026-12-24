@@ -38,7 +38,7 @@ test('with fixed front tilt, the joint moves and the hinge stays put',()=>{
 })
 test('the two-point construction reproduces the ground glass with the actual dial resolution',()=>{
   const start=preset(1),{goal}=solvePair(start,pair)
-  near(goal.tilt,12.93)
+  near(goal.angle,12.93)
   near(goal.extension,238.96)
   near(focusSetting(start,beam.point),236.78)
   near(focusSetting(start,ticket.point),230)
@@ -72,7 +72,7 @@ test('arbitrary two points when the camera is rotated, tilted either way or leve
     })
     const start={...r,front:{...r.front,tilt:0}}
     const {goal}=solvePair(start,targets)
-    near(goal.tilt,tilt);near(goal.extension,239)
+    near(goal.angle,tilt);near(goal.extension,239)
     if(tilt===0)assert.equal(goal.hingeY,null)
   }
 })

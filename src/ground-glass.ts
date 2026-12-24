@@ -2,6 +2,7 @@ import * as T from 'three'
 import {filmPoint, frames, objectRay, sub, type Rig, type V} from './optics.ts'
 import {circleCriterion, filmWindow, type FilmPoint, type FilmWindow, type LoupeZoom} from './focus-feedback.ts'
 import {neutralStock, type FilmStock} from './film-stock.ts'
+import {loadState} from './load-status.ts'
 
 const vec = (v: V) => new T.Vector3(...v)
 const vertex = 'varying vec2 pos; void main(){pos=uv;gl_Position=vec4(position.xy,0.,1.);}'
@@ -524,6 +525,7 @@ export class GroundGlass {
   get available() {return !this.closed&&!this.contextLost}
 
   get pending() {
+    if(loadState().preview&&this.zoom===1&&this.full.count>=this.goal(1))return false
     return this.available && (this.renderer.domElement.dataset.converged !== 'true' ||
       !!this.pin && (this.pin.exposure.count < 48 || this.pin.dirty))
   }
@@ -666,7 +668,9 @@ export class GroundGlass {
     this.advance(scene,active,w,goal,started)
     this.show(active, w, this.peaking)
     this.renderer.domElement.dataset.samples = String(active.count)
-    this.renderer.domElement.dataset.converged = String(active.count >= goal)
+    const preview=loadState().preview
+    this.renderer.domElement.dataset.detail=preview?'preview':'full'
+    this.renderer.domElement.dataset.converged = String(!preview&&active.count >= goal)
   }
 
   /** Snapshot both presentations of one converged exposure, without resampling.

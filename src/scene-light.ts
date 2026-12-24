@@ -11,7 +11,8 @@ export function configureFilm(film:GroundGlass,scene:T.Scene,id:SceneId){
   film.renderer.toneMapping=raw ? T.NoToneMapping : T.AgXToneMapping
   film.setAppearance(raw ? neutralStock : filmStocks[id],!raw && flags.get('grain')!=='0')
   scene.environmentIntensity=id==='coast-station'?.235:1
-  film.renderer.toneMappingExposure=id==='weighbridge'?2**1.55:id==='coast-station'?1.25:1.82
+  // Approved coastal print B. Keep the scene-linear metering path unchanged.
+  film.renderer.toneMappingExposure=id==='weighbridge'?2**1.55:id==='coast-station'?1.25*(raw?1:2**(-1/3)):1.82
 }
 
 export function illuminate(scene:T.Scene) {

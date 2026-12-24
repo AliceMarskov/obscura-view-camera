@@ -1,14 +1,16 @@
 # Obscura View Camera · 4×5 field guide
 
-[Open the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [4×5 downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0) · [Shift Lab](shift-lab.en.md) · [中文与完整推导](optics.zh-CN.md)
+[Open the workbench](https://alicemarskov.github.io/obscura-view-camera/) · [4×5 downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.2.0) · [Shift Lab](shift-lab.en.md) · [中文与完整推导](optics.zh-CN.md)
 
 ![Three tripod stations per scene. Each row shows 90, 150 and 210 mm from left to right. Top to bottom: Cape Cod, lamp shop and weighbridge.](images/nine-frames.webp)
 
 Read each row from left to right at 90, 150 and 210 mm. All nine frames were exposed in the simulator. They show the view upright for comparison. The upright control switches between the pictured orientation and the optically inverted view.
 
-### Optional two-point focusing lesson
+Choose [Original or Compact](../README.en.md) for offline use. Original preserves the approved textures. Compact uses lossy compression for selected maps and requires AVIF support. The resolution and optics stay the same.
 
-Normal launches go straight to the camera. Select 学对焦 (the graduation cap) or **Start lesson** in the English manual. You can also share a [direct link to the lesson](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus).
+### Optional field exercises
+
+Normal launches go straight to the camera. Select the graduation cap 实拍课 for [tilt, swing or perspective](field-exercises.en.md). The English manual also includes a **Start lesson** button. You can also share a [direct link to the weighbridge lesson](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus).
 
 ![The live ground glass alongside the side construction](images/lesson-desktop.webp)
 

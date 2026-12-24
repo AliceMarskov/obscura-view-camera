@@ -14,7 +14,9 @@ import {applyWindowReflection} from '../lamp-light'
 import {loadLampRadiance} from '../lamp-radiance'
 import {weighbridgeSky} from '../scenes/weighbridge-sky'
 import {loadWeighbridge} from '../scenes/weighbridge'
-import {onSceneryReady,sceneryIsReady} from '../scenes/photographic'
+import {onDetailReady,onSceneryReady,sceneryIsReady} from '../scenes/photographic'
+import {stopOverview} from '../scenes/coast-overview'
+import {loadState,recoverAsset} from '../load-status'
 import {createScenePreset,type SceneId} from '../scenes'
 
 function waitForTextures(){
@@ -42,10 +44,12 @@ export class StudyView{
   private ready=false
   private closed=false
   private rig:Rig
+  private clearDetail:()=>void
 
   constructor(canvas:HTMLCanvasElement,rig:Rig,renderer?:T.WebGLRenderer){
     this.rig=rig
     this.film=new GroundGlass(canvas,rig,renderer)
+    this.clearDetail=onDetailReady(()=>this.film.setState(this.rig))
     this.film.resize(canvas.clientWidth)
     canvas.addEventListener('webglcontextrestored',this.restore)
     this.frame=requestAnimationFrame(this.draw)
@@ -110,10 +114,11 @@ export class StudyView{
     this.coastMap=undefined
     this.lampMap=undefined
     if(this.subject){
-      if(this.subject.spec.id==='coast-station'&&next==='lamp-workshop'){
+      if(this.subject.spec.id==='coast-station'&&next==='lamp-workshop'&&!loadState().preview){
         const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory??0
         this.coastCache.keep(this.subject,memory>=8&&!matchMedia('(pointer:coarse), (max-width:900px)').matches)
       }
+      if(this.subject.spec.id==='coast-station')stopOverview()
       this.scene.remove(this.subject.group)
       disposeObjects(this.subject.group,this.coastCache.subject!==this.subject)
       this.subject=undefined
@@ -137,12 +142,13 @@ export class StudyView{
     this.light(id)
     if(id==='weighbridge'){
       this.sky=weighbridgeSky(texture=>{if(this.subject===subject)this.scene.background=texture})
-      const model=await loadWeighbridge()
+      const model=await recoverAsset('weighbridge.glb',loadWeighbridge)
       if(this.subject!==subject){disposeObjects(model);return}
       subject.group.add(model)
       this.scene.background=this.sky
     }else if(id==='coast-station'){
-      loadProbe('coast-environment.bin',unpackCoastRadiance,maps=>{
+      if(opening?.radiance!==undefined)this.coastMap=opening.radiance??undefined
+      else loadProbe('coast-environment.bin',unpackCoastRadiance,maps=>{
         if(!maps)return
         if(this.subject===subject)this.coastMap=maps
         else disposeCoastRadiance(maps)
@@ -175,18 +181,20 @@ export class StudyView{
     if(this.film.renderer.extensions.has('KHR_parallel_shader_compile'))this.film.prepareMaterials(this.scene)
     this.ready=true
   }
-  pickFilm(point:FilmPoint){
-    const {lens,film}=frames(this.rig)
-    const ray=objectRay(lens,film,this.rig.focal,point.x,point.y,0,0)
+  pickFilm(point:FilmPoint,r=this.rig){
+    const {lens,film}=frames(r)
+    const ray=objectRay(lens,film,r.focal,point.x,point.y,0,0)
     return this.surfaces?.pick(ray.origin,ray.direction)??null
   }
   setRig(r:Rig){
     this.rig=r
     this.film.setState(r)
   }
-  capture(){return this.film.captureCanvas(this.scene)}
+  exposeSheet(check:()=>void){return this.film.captureCanvas(this.scene,check)}
   capturePrint(){return this.film.capturePrint(this.scene)}
   dispose(){
+    stopOverview()
+    this.clearDetail()
     this.closed=true
     cancelAnimationFrame(this.frame)
     this.film.renderer.domElement.removeEventListener('webglcontextrestored',this.restore)

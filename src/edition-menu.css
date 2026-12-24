@@ -20,3 +20,14 @@ h1 .edition-nav a{
   border-radius:0;text-decoration:none
 }
 h1 .edition-nav a:hover{color:#fff2db;text-decoration:underline;text-underline-offset:3px}
+h1 .edition-nav .sand-storage{display:flex;gap:15px;justify-content:space-between;
+  align-items:center;white-space:nowrap;border-top:1px solid #484038;padding:8px 0;
+  color:#d8d1bf;font-size:12px;font-variant-numeric:tabular-nums}
+h1 .sand-storage button{border:1px solid #72634f;border-radius:3px;background:transparent;
+  color:#f1cc92;min-height:30px;padding:3px 8px;font-size:12px}
+h1 .sand-storage button:hover:not(:disabled){background:#534633;color:#fff2db}
+.guide-edition{border-top:1px solid #89847366;margin-top:19px;padding-top:15px}
+.guide-edition strong{display:block;font-size:14px;margin-bottom:6px}
+.guide-edition p{margin:5px 0}
+.guide-edition a{display:inline-block;font-size:13px;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+h1.edition-brand .edition-nav{overflow-y:auto;max-height:calc(100dvh - 80px)}

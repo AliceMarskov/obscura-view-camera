@@ -1,0 +1,206 @@
+{
+  "schema": 1,
+  "encoder": "Version: 1.4.2 (dav1d [dec]:1.5.3-0-gb546257, aom [enc]:3.14.1)",
+  "files": {
+    "coast-west-window.webp": {
+      "original": "a9a4c4afc9b2d84f6e1137dbbca214b1c72dac640867b0426ecdf45599f73190",
+      "file": "coast-west-window.avif",
+      "sha256": "03a2ddfee9cade4e8f5f4a4d84b7364664377102eb7d28fb0d0f70823ec056c6",
+      "size": 297784
+    },
+    "coast-upper-windows.webp": {
+      "original": "868dc553e455d546df0862eab856cccd3ceb52bc5667847c6b891a3eba145480",
+      "file": "coast-upper-windows.avif",
+      "sha256": "7ae7d9ffa4cfc9d6913675d778764ce6aaa7123ae8502f2b54cd350c8911fa12",
+      "size": 554945
+    },
+    "weighbridge.glb": {
+      "original": "7f6d6383aa832dfc6937454dec76deabdde001bc0726da3730ffbd372417381a",
+      "file": "weighbridge.glb",
+      "sha256": "6daaf8ecbd61cfa7bab56c12b62e9e7124a4ef3329224356b96b95d7433203d1",
+      "size": 20370692
+    }
+  },
+  "surfaces": {
+    "floor": {
+      "sourceBytes": 3064428,
+      "bytes": 803359,
+      "quality": 96,
+      "maxCodeError": 5,
+      "meanAbsCodeError": 0.3406960070133209,
+      "channelBias": [
+        0.0383296012878418,
+        0.04002952575683594,
+        0.035779476165771484
+      ]
+    },
+    "cloth": {
+      "sourceBytes": 2801530,
+      "bytes": 887135,
+      "quality": 90,
+      "maxCodeError": 10,
+      "meanAbsCodeError": 0.4239826500415802,
+      "channelBias": [
+        0.03097991943359375,
+        0.03141693115234375,
+        0.03488189697265625
+      ]
+    },
+    "sill": {
+      "sourceBytes": 1335982,
+      "bytes": 438223,
+      "quality": 96,
+      "maxCodeError": 7,
+      "meanAbsCodeError": 0.080785371363163,
+      "channelBias": [
+        0.013334873744419643,
+        0.01149782453264509,
+        0.012921142578125
+      ]
+    },
+    "room": {
+      "sourceBytes": 575760,
+      "bytes": 265401,
+      "quality": 96,
+      "maxCodeError": 6,
+      "meanAbsCodeError": 0.18184304237365723,
+      "channelBias": [
+        0.02362060546875,
+        0.020241477272727272,
+        0.022202000473484848
+      ]
+    },
+    "joinery": {
+      "sourceBytes": 756740,
+      "bytes": 344890,
+      "quality": 96,
+      "maxCodeError": 5,
+      "meanAbsCodeError": 0.19434548914432526,
+      "channelBias": [
+        0.026359789299242424,
+        0.01911602598248106,
+        0.010583126183712122
+      ]
+    },
+    "seat": {
+      "sourceBytes": 248040,
+      "bytes": 120978,
+      "quality": 93,
+      "maxCodeError": 6,
+      "meanAbsCodeError": 0.27055343985557556,
+      "channelBias": [
+        0.028751257694128788,
+        0.02620812618371212,
+        0.019277861624053032
+      ]
+    },
+    "rear-bay": {
+      "sourceBytes": 358434,
+      "bytes": 100457,
+      "quality": 93,
+      "maxCodeError": 7,
+      "meanAbsCodeError": 0.14691773056983948,
+      "channelBias": [
+        0.0135430908203125,
+        0.015966796875,
+        0.0136077880859375
+      ]
+    },
+    "envelope": {
+      "sourceBytes": 263158,
+      "bytes": 48087,
+      "quality": 93,
+      "maxCodeError": 7,
+      "meanAbsCodeError": 0.0752936452627182,
+      "channelBias": [
+        0.011693560887896826,
+        0.01000734359499008,
+        0.009193057105654762
+      ]
+    },
+    "side-door": {
+      "sourceBytes": 817274,
+      "bytes": 316767,
+      "quality": 93,
+      "maxCodeError": 6,
+      "meanAbsCodeError": 0.22096264362335205,
+      "channelBias": [
+        0.025439453125,
+        0.02454517505787037,
+        0.023779296875
+      ]
+    },
+    "passage": {
+      "sourceBytes": 408764,
+      "bytes": 115060,
+      "quality": 93,
+      "maxCodeError": 6,
+      "meanAbsCodeError": 0.14107558131217957,
+      "channelBias": [
+        0.014382102272727272,
+        0.016404453294101732,
+        0.01438580137310606
+      ]
+    },
+    "cornice": {
+      "sourceBytes": 306276,
+      "bytes": 127148,
+      "quality": 96,
+      "maxCodeError": 5,
+      "meanAbsCodeError": 0.146391361951828,
+      "channelBias": [
+        0.022173394097222222,
+        0.019855220734126985,
+        0.020716300843253967
+      ]
+    },
+    "facade": {
+      "sourceBytes": 2161648,
+      "bytes": 1423738,
+      "quality": null,
+      "maxCodeError": 1,
+      "meanAbsCodeError": 0.3843455910682678,
+      "channelBias": [
+        -0.0006777007004310345,
+        -0.00544152972341954,
+        -0.006349199667744253
+      ]
+    },
+    "yard": {
+      "sourceBytes": 1164790,
+      "bytes": 972510,
+      "quality": null,
+      "maxCodeError": 1,
+      "meanAbsCodeError": 0.15722568333148956,
+      "channelBias": [
+        -0.00151824951171875,
+        -0.0017490386962890625,
+        -0.0014388561248779297
+      ]
+    },
+    "coast-west-window.webp": {
+      "sourceBytes": 1089412,
+      "bytes": 297784,
+      "quality": 90,
+      "maxCodeError": 9,
+      "meanAbsCodeError": 0.45806002616882324,
+      "channelBias": [
+        0.04067958563633787,
+        0.036253498795351474,
+        0.03785563704648526
+      ]
+    },
+    "coast-upper-windows.webp": {
+      "sourceBytes": 1488190,
+      "bytes": 554945,
+      "quality": 90,
+      "maxCodeError": 9,
+      "meanAbsCodeError": 0.4713807702064514,
+      "channelBias": [
+        0.042740885416666666,
+        0.032275390625,
+        0.04180145263671875
+      ]
+    }
+  }
+}

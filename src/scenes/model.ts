@@ -71,7 +71,9 @@ export function batch(source:T.Group,options:{keepIndices?:boolean}={}) {
     }
     if(!(obj instanceof T.Mesh))return
     const material=obj.material as T.Material
-    const g=obj.geometry.index&&!options.keepIndices?obj.geometry.toNonIndexed():obj.geometry.clone()
+    // Cloning a BoxGeometry or RoundedBoxGeometry first invokes its
+    // constructor and tessellates a throwaway primitive. Copy the buffers.
+    const g=obj.geometry.index&&!options.keepIndices?obj.geometry.toNonIndexed():new T.BufferGeometry().copy(obj.geometry)
     g.applyMatrix4(obj.matrixWorld);g.clearGroups()
     // Physical tiling keeps mortar courses and wood grain to the same scale.
     const tile=material.userData.tile as [number,number]|undefined

@@ -7,10 +7,10 @@ import {rampLevel} from './coast-cart.ts'
 import {loftChart,upperWindowField,westWindowField} from './coast-window.ts'
 import {cedarPatina,hingeStainGLSL,nailSeatTexture,nailSurvey,oxideFinish,patinaSpan,patinaTexture,timberFinishTexture,timberGLSL} from './coast-timber-finish.ts'
 import {joineryWashTexture} from './coast-joinery-wash.ts'
+import cards from './coast-cards.json' with {type:'json'}
 
-/** All dimensions are local construction millimetres. The distant room probe
- * sees the beach and sky at eye level. Correct only its diffuse irradiance
- * for a surface sheltered by the finite eave, or close to the sand. */
+/** Fallback for surfaces absent from the orthographic charts. All distances
+ * here are millimetres. The directional chart lookup below uses metres. */
 export function coastIrradiance(geometry:T.BufferGeometry) {
   const p=geometry.getAttribute('position'), n=geometry.getAttribute('normal')
   const rgb=new Float32Array(p.count*3)
@@ -47,7 +47,8 @@ function makeCoastalMaterial(parameters:T.MeshStandardMaterialParameters,finish:
   const material=new T.MeshStandardMaterial(parameters)
   const joineryWash=finish==='lookout'?joineryWashTexture():undefined
   if(joineryWash)material.addEventListener('dispose',()=>joineryWash.dispose())
-  const windowMap=finish==='westGlass'?sceneryTexture('coast-west-window.webp'):finish==='upperGlass'?sceneryTexture('coast-upper-windows.webp'):undefined
+  const format=typeof document!=='undefined'&&document.documentElement.hasAttribute('data-compact')?'avif':'webp'
+  const windowMap=finish==='westGlass'?sceneryTexture('coast-west-window.'+format):finish==='upperGlass'?sceneryTexture('coast-upper-windows.'+format):undefined
   if(windowMap){
     windowMap.generateMipmaps=false;windowMap.minFilter=T.LinearFilter;windowMap.anisotropy=1
     material.addEventListener('dispose',()=>windowMap.dispose())
@@ -82,7 +83,44 @@ function makeCoastalMaterial(parameters:T.MeshStandardMaterialParameters,finish:
         varying vec3 coastalDiffuse,shorePoint,shoreNormal;
         varying vec2 coastalFace;
         uniform sampler2D shoreTransfer;
-        vec3 localShoreLight() {
+        // The Cycles atlas divides each white-receiver value by a reference
+        // card of the same orientation. Restore that radiometric scale before
+        // applying albedo. The local probe is retained for specular light.
+        const vec3 openFront=vec3(${cards.front.join(',')});
+        const vec3 openWest=vec3(${cards.west.join(',')});
+        const vec3 openDown=vec3(${cards.down.join(',')});
+        // Six 80x80 directional depth surveys occupy the unallocated
+        // strip above the soffits. Reject other receivers along a ray.
+        vec4 outerCard(int index,vec3 p,vec3 face){
+          if(face.z<=.32)return vec4(0.);
+          ivec2 origin=ivec2(512+84*index,432);
+          vec2 pos=clamp((p.xy+8.)*5.-.5,vec2(0.),vec2(78.999));
+          vec2 fraction=fract(pos);
+          vec4 sum=vec4(0.);
+          // Test each tap against the tangent plane before filtering.
+          // Interpolating depth between roof and sky invents a surface.
+          for(int y=0;y<2;++y)for(int x=0;x<2;++x){
+            ivec2 delta=ivec2(x,y);
+            vec4 value=texelFetch(shoreTransfer,origin+ivec2(pos)+delta,0);
+            vec2 d=vec2(delta)-fraction;
+            float separation=abs(dot(face,vec3(.2*d,(value.a-.5)*16.-p.z)));
+            float w=(1.-abs(d.x))*(1.-abs(d.y))*step(.01,value.a)*(1.-smoothstep(.055,.20,separation));
+            sum+=vec4(2.*value.rgb,1.)*w;
+          }
+          return sum*(face.z*face.z*smoothstep(.32,.65,face.z));
+        }
+        vec3 exteriorLight(vec3 incoming, vec3 albedo){
+          vec3 q=shorePoint-vec3(1.5,5.2,-4.9),n=normalize(shoreNormal);
+          if(any(greaterThan(abs(q),vec3(7.95))))return incoming;
+          vec3 zAxis=vec3(sign(n.z),1.,sign(n.z));
+          vec3 xAxis=vec3(-sign(n.x),1.,sign(n.x));
+          vec3 yAxis=vec3(1.,-sign(n.y),sign(n.y));
+          vec4 c=outerCard(n.z>0.?0:1,q*zAxis,n*zAxis)
+                +outerCard(n.x<0.?2:3,q.zyx*xAxis,n.zyx*xAxis)
+                +outerCard(n.y>0.?4:5,q.xzy*yAxis,n.xzy*yAxis);
+          return mix(incoming,albedo*c.rgb/max(.001,c.a),smoothstep(.02,.74,c.a));
+        }
+        vec3 localShoreLight(vec3 fallback, vec3 albedo) {
           // The underside sees a different hemisphere from either vertical
           // elevation. Its own orthographic Cycles pass is normalized against
           // a downward-facing card above sunlit sand.
@@ -97,22 +135,27 @@ function makeCoastalMaterial(parameters:T.MeshStandardMaterialParameters,finish:
               pixel=vec2(512.+clamp(along-512.*strip,.5,511.5),192.+64.*strip+clamp(across,.5,63.5));
             }else if(hoodX>=0. && hoodX<512. && hoodZ>=0. && hoodZ<48.){
               pixel=vec2(512.+clamp(hoodX,.5,511.5),384.+clamp(hoodZ,.5,47.5));
-            }else return coastalDiffuse;
+            }else return fallback;
             vec4 underside=texture2D(shoreTransfer,pixel/vec2(1024.,512.));
             float hit=step(.015,underside.a)*(1.-smoothstep(.015,.055,abs(underside.a+2.70-shorePoint.y)));
-            return mix(coastalDiffuse,2.*underside.rgb,hit);
+            return mix(fallback,albedo*(2.*underside.rgb*openDown),hit);
           }
           bool front=shoreNormal.z>.25 && shorePoint.z>-.32 && shorePoint.z<.63;
           bool west=shoreNormal.x<-.25 && shorePoint.x>-.63 && shorePoint.x<.32;
-          if(!front && !west) return coastalDiffuse;
+          if(!front && !west) return fallback;
           vec2 uv=front?vec2((shorePoint.x+.1)/7.2,shorePoint.y/7.2):vec2((shorePoint.z+9.55)/9.6,shorePoint.y/3.6);
-          if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return coastalDiffuse;
+          if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return fallback;
           vec4 atlas=texture2D(shoreTransfer,uv*(front?vec2(.5,1.):vec2(.5,.375))+(front?vec2(0.):vec2(.5,0.)));
           float depth=front?shorePoint.z:-shorePoint.x;
           float match=step(.012,atlas.a)*(1.-smoothstep(.022,.080,abs(atlas.a-.34-depth)));
-          return mix(coastalDiffuse,2.*atlas.rgb,match);
+          return mix(fallback,albedo*(2.*atlas.rgb*(front?openFront:openWest)),match);
         }`)
-      .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=localShoreLight();')
+      .replace('#include <lights_fragment_end>',`
+        #include <lights_fragment_end>
+        vec3 coarseLight=exteriorLight(reflectedLight.indirectDiffuse*coastalDiffuse,material.diffuseColor);
+        vec3 fieldLight=localShoreLight(coarseLight,material.diffuseColor);
+        reflectedLight.indirectDiffuse=fieldLight;
+      `)
     if(finish==='cedar'){
       shader.uniforms.cedarTransport={value:cedarLight}
       shader.uniforms.sillTraces={value:rain}
@@ -261,8 +304,9 @@ function makeCoastalMaterial(parameters:T.MeshStandardMaterialParameters,finish:
       // its receiver. Keep live shading on these steep lips and end-grain faces.
       float sunCosine=dot(normalize(shoreNormal),vec3(${coastSun.toArray()}));
       float cedarSunWeight=measured*smoothstep(.15,.24,sunCosine);
-    `).replace('reflectedLight.indirectDiffuse*=localShoreLight();',
-      'reflectedLight.indirectDiffuse*=mix(localShoreLight(),2.*cedarField.rgb,measured);')
+    `).replace('reflectedLight.indirectDiffuse=fieldLight;',`
+      vec3 cedarCard=shoreNormal.z>.57 && shorePoint.z>-.005 && shorePoint.z<.046?openFront:openWest;
+      reflectedLight.indirectDiffuse=mix(fieldLight,material.diffuseColor*(2.*cedarField.rgb*cedarCard),measured);`)
       .replace('#include <lights_fragment_begin>',coastalSunlight('mix(liveSun,cedarVisibility,cedarSunWeight)'))
     }
     if(finish==='sill'||finish==='deck'){
@@ -650,12 +694,15 @@ function makeCoastalMaterial(parameters:T.MeshStandardMaterialParameters,finish:
     `)
     }
   }
-  material.customProgramCacheKey=()=>'coast.'+finish+'.v8'
+  material.customProgramCacheKey=()=>'coast.'+finish+'.v9'
   return material
 }
 
+// Older web releases used the same file name for a different light atlas.
+// File builds must keep the exact member key for offline lookup.
+declare const __COAST_DAYLIGHT__:string
 export function stationMaterials() {
-  const daylight=sceneryTexture('coast-diffuse.webp')
+  const daylight=sceneryTexture(typeof __COAST_DAYLIGHT__==='undefined'?'coast-diffuse.webp':__COAST_DAYLIGHT__)
   daylight.colorSpace=T.NoColorSpace
   const cedarLight=sceneryTexture('coast-cedar-light.webp')
   cedarLight.colorSpace=T.NoColorSpace

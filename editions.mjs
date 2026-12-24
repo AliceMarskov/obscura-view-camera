@@ -6,14 +6,15 @@ export const editions={
   'large-format':{
     id:'large-format', version:pkg.version, file:'暗箱-大画幅取景台.html',
     entry:'src/standalone-workbench.ts', template:'index.html', bundle:'main',
-    title:'暗箱 · 大画幅取景台', legacy:'100302c235e62813ed453eae3efe4f77ac55e04c9777b20d68c0a5d9cd736d78'
+    title:'暗箱 · 大画幅取景台', illustrations:['scenes','focus','plane','swing','rise'], legacy:'100302c235e62813ed453eae3efe4f77ac55e04c9777b20d68c0a5d9cd736d78'
   },
   'shift-study':{
     id:'shift-study', version:pkg.shiftStudyVersion, file:'暗箱-中画幅移轴对照台.html',
     entry:'src/shift-study/standalone.ts', template:'shift-study.html', bundle:'shift-study',
-    title:'暗箱 · 中画幅移轴对照台', legacy:'47f076cff526f3792b096d513efee4f5fc4d7b9b091a98c3bd47bae3ee1a7372'
+    title:'暗箱 · 中画幅移轴对照台', illustrations:['shift','seams'], legacy:'47f076cff526f3792b096d513efee4f5fc4d7b9b091a98c3bd47bae3ee1a7372'
   }
 }
+export const guideImages=Object.values(editions).flatMap(entry=>entry.illustrations.map(key=>'manual-'+key+'.webp'))
 
 export function selectEdition(args){
   const choices=Object.keys(editions).filter(id=>args.includes('--'+id))

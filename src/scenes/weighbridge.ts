@@ -259,6 +259,14 @@ export async function loadWeighbridge(){
   // The compatibility thumbnails are for generic glTF viewers. Only the
   // full-precision baked maps are needed here, including on the phone.
   const {scene,parser}=await modelLoader.register(bakedMaps).parseAsync(buffer,'')
+  // GLTFLoader can resolve a material with a null map after an image
+  // decoding error. Reject the incomplete model instead of showing white
+  // boards, silently losing the shadows and allowing a bad exposure.
+  for(const [i,item] of parser.json.materials.entries()){
+    if(!item.pbrMetallicRoughness?.baseColorTexture)continue
+    const material=await parser.getDependency('material',i)
+    if(!material.map)throw Error('地磅房贴图解码失败 '+item.name)
+  }
   scene.scale.multiplyScalar(1000)
   const materials=new Set<T.MeshBasicMaterial>()
   const calibrated=new Set<T.BufferGeometry>()

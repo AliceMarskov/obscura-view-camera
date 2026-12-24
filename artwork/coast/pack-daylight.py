@@ -7,6 +7,22 @@ import sys
 import numpy as np
 from PIL import Image
 
+def exterior(core,field):
+    # Blender's bottom row is y=0. The empty area above the hood holds six
+    # lower-frequency diffuse charts without changing the original UVs.
+    assert core.shape==(512,1024,4) and field.shape==(80,512,4)
+    extended=core.copy()
+    extended[:80,512:]=field[::-1]
+    return extended
+
+if '--extend' in sys.argv:
+    base,secondary,output=map(Path,sys.argv[1:4])
+    core=np.asarray(Image.open(base))
+    data=exterior(core,np.load(secondary))
+    Image.fromarray(data).save(output,lossless=True,method=6,exact=True)
+    assert np.array_equal(data,np.asarray(Image.open(output)))
+    sys.exit(0)
+
 src,dst=map(Path,sys.argv[1:3])
 apron=np.load(src/'apron-sun.npy')
 layout=json.loads((src/'survey.json').read_text())
@@ -37,6 +53,8 @@ for x,z in checks.get('mixed',[]):
     assert (sunlight>.8).mean()>.2 and (sunlight<.2).mean()>.2, 'foreground shadow has lost its sunlit gaps'
 for input_name,output_name in [('transfer','coast-diffuse'),('ground','coast-yard-light'),('cedar-light','coast-cedar-light'),('apron-sun','coast-apron-sun')]:
     data=apron if input_name=='apron-sun' else np.load(src/(input_name+'.npy'))
+    if input_name=='transfer':
+        data=exterior(data,np.load(src/'outer.npy'))
     Image.fromarray(data).save(dst/(output_name+'.webp'),lossless=True,method=6,exact=True)
 if 'marram' in layout:
     grid=layout['marram'];nx,ny,nz=grid['count'];cols=grid['columns']

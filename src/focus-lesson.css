@@ -15,6 +15,10 @@ dialog:has(.lesson-guide){width:min(688px,calc(100% - 24px))}
 .lesson-guide summary{font:600 .88rem/1.55 var(--sans);cursor:pointer;color:#445b46}
 .lesson-guide ol{padding-left:1.35em;font-size:.89rem}
 .lesson-guide li{margin:9px 0}
+.course-photo{margin:10px 0}
+.course-photo img{display:block;max-width:100%;height:auto;margin:auto;border-radius:4px}
+.course-photo img[width="640"]{width:min(100%,360px)}
+.course-photo figcaption{margin-top:6px;font-size:12px;line-height:1.55;color:#56604b;text-align:center}
 .dialog-content .manual-footer{flex-wrap:wrap}
 @media(max-width:500px){
   .dialog-content .lesson-guide{padding:11px}
@@ -24,7 +28,25 @@ dialog:has(.lesson-guide){width:min(688px,calc(100% - 24px))}
   .lesson-figures figcaption{font-size:.73rem}
 }
 .studio.teaching .studio-head{display:flex;flex-wrap:nowrap;min-height:0;height:61px;gap:15px}
-.teaching-title{font-size:13px;color:#c3b8a6;padding-left:16px;border-left:1px solid #514b43;white-space:nowrap}
+.teaching-title{display:flex;align-items:center;gap:7px;font-size:13px;color:#c3b8a6;padding:6px 10px;border:1px solid #514b43;border-radius:5px;white-space:nowrap}
+.teaching-title span{margin-left:4px}
+.dialog-content .lesson-link{color:#314e3e;font-size:14px;font-weight:600;padding:8px 0}
+dialog:has(.field-lessons){max-width:min(492px,calc(100vw - 20px))}
+.field-lessons{margin-top:14px}
+.field-lessons button{display:grid;grid-template-columns:27px 1fr 18px;align-items:center;gap:7px;border-top:1px solid #d0cabe;width:100%;text-align:left;padding:16px 6px;border-radius:2px}
+.field-lessons button:hover,.field-lessons button:focus-visible{background:#e4e7dc}
+.field-lessons small{font:13px var(--mono);color:#7d674b;align-self:start;padding-top:4px}
+.field-lessons b{font:600 17px var(--serif);color:#222a23;margin-right:10px}
+.field-lessons em{font:12px var(--sans);color:#655948;white-space:nowrap}
+.field-lessons span span{display:block;font:13px/1.6 var(--sans);color:#455246;margin-top:5px}
+.rise-pair{display:flex;gap:6px}
+.rise-pair button{flex:1;display:grid;align-content:center;gap:6px;padding:20px 3px;background:#25241f;border-radius:4px;border:1px solid #574e40;font-size:13px}
+.rise-pair span{font-size:11px;color:#c9c1b2}
+.rise-pair button[aria-pressed=true]{background:#564432;color:#ffdda4;border-color:#d0ae76}
+.rise-marks{width:100%;height:100%;pointer-events:none}
+.rise-readings{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:5px;padding:9px;background:#211f1b;font-size:12px;text-align:center;color:#d8cfbe}
+.rise-readings b{color:#a4e4c5;font:600 12px var(--mono);display:block;white-space:nowrap;padding-top:2px}
+.rise-readings [data-bad=true]{color:#fdba93}
 .teaching-title b{font:600 17px var(--serif);color:#f2e2c8}
 .teaching .lesson-view,.lesson-actions,.lesson-tabs,.lesson-pick{display:flex;gap:4px;align-items:center}
 .teaching .lesson-view{margin-left:auto;padding:3px;border:1px solid #49423b;border-radius:6px;background:#201d19}
@@ -121,7 +143,12 @@ dialog:has(.lesson-guide){width:min(688px,calc(100% - 24px))}
 @media(max-width:940px) and (orientation:portrait),(max-width:760px){
   .studio.teaching{padding:0 7px 12px}
   .studio.teaching .studio-head{height:54px;gap:6px}
-  .teaching-title{display:none}
+  .studio.teaching .studio-head{justify-content:space-between}
+  .studio.teaching .studio-head .studio-brand,.teaching-title span{display:none}
+  .teaching-title{padding:6px;gap:2px}
+  .teaching-title b{font-size:14px}
+  .rise-readings{font-size:11px;padding:6px 3px;gap:0}
+  .rise-readings b{font-size:11px}
   .teaching .lesson-view{gap:1px}
   .teaching .lesson-view button,.teaching .lesson-leave{padding:6px;font-size:12px}
   .studio.teaching .studio-desk{height:auto;min-height:0;display:flex;flex-direction:column;gap:7px}
@@ -153,6 +180,11 @@ dialog:has(.lesson-guide){width:min(688px,calc(100% - 24px))}
 @media(max-width:354px) and (orientation:portrait){
   .studio .studio-head .head-actions button{min-width:24px}
   .teaching .lesson-view button,.teaching .lesson-leave{padding:6px 4px}
+  .teaching-title{padding-inline:3px}
+  .teaching-title b{font-size:12px}
+  .field-lessons button{grid-template-columns:19px 1fr 14px;gap:5px;padding-inline:0}
+  .field-lessons em{display:block;margin-top:4px}
+  .rise-readings b{font-size:10px}
   .teaching .studio-brand svg{display:none}
   .teaching .studio-head .studio-brand{grid-template-columns:0 auto;column-gap:0}
   .lesson-legend{gap:4px 8px;font-size:11px}
@@ -180,4 +212,25 @@ dialog:has(.lesson-guide){width:min(688px,calc(100% - 24px))}
   .studio.teaching .studio-desk{height:auto;min-height:0;grid-template-rows:minmax(225px,42dvh) auto}
   .studio.teaching .lesson-drawing{overflow:auto}
   .studio.teaching .glass-panel{align-self:start;position:sticky;top:0;height:calc(100dvh - 48px)}
+}
+/* One toolbar below the glass on smaller phones. Keep the same controls
+   and projection while giving the image the old heading's vertical space. */
+@media(max-width:480px) and (max-height:820px) and (orientation:portrait){
+  .studio.teaching .glass-panel{grid-template-columns:auto 1fr auto;grid-template-rows:minmax(100px,1fr) 38px auto}
+  .teaching .glass-panel .glass-head,.teaching .glass-panel .glass-tools{display:contents}
+  .teaching .glass-head h2,.teaching .glass-tools .glass-toggles span{display:none}
+  .teaching .glass-hood{grid-area:1 / 1 / 2 / 4}
+  .teaching .zoom-buttons{grid-area:2 / 1;align-self:center;margin-left:3px}
+  .teaching .zoom-buttons button{padding-inline:6px;min-height:26px}
+  .teaching .lesson-dual{grid-area:2 / 2;place-self:center;margin:0;padding:6px 4px}
+  .teaching .glass-toggles{grid-area:2 / 3;align-self:center;margin-right:3px}
+  .teaching .glass-tools .glass-toggles button{width:29px;padding:5px;justify-content:center}
+  .teaching .lesson-readings,.teaching .rise-readings{grid-area:3 / 1 / 4 / 4}
+}
+@media(max-width:480px) and (min-height:741px) and (max-height:820px) and (orientation:portrait){
+  .studio.teaching .lesson-controls.instruments{padding-block:6px;gap:5px}
+  .studio.teaching .glass-panel{min-height:292px;height:clamp(292px,calc(100dvh - 462px),358px)}
+}
+@media(max-width:480px) and (max-height:740px) and (orientation:portrait){
+  .studio.teaching .glass-panel{min-height:256px;height:clamp(256px,calc(100dvh - 385px),355px)}
 }

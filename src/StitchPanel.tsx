@@ -1,9 +1,10 @@
 import {useRef,useState} from 'react'
 import type {Rig} from './optics'
 import {Dialog} from './FieldManual'
+import {fieldPlan} from './stitch-plan'
 
 type Exposure={src:string;shift:number;signature:string}
-type Props={open:boolean;close:()=>void;sceneId:string;rig:Rig;capture:()=>Promise<string>}
+type Props={open:boolean;close:()=>void;sceneId:string;rig:Rig;capture:()=>Promise<string>;compare:()=>void}
 async function combine(a:Exposure,b:Exposure,filmWidth:number){
   const load=(src:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{
     const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src
@@ -17,7 +18,7 @@ async function combine(a:Exposure,b:Exposure,filmWidth:number){
   ctx.drawImage(l,0,0,w,h);ctx.drawImage(r,dx,0,w,h)
   return canvas.toDataURL('image/png')
 }
-export function StitchPanel({open,close,sceneId,rig,capture}:Props){
+export function StitchPanel({open,close,sceneId,rig,capture,compare}:Props){
   const [first,setFirst]=useState<Exposure|null>(null),[pano,setPano]=useState('')
   const [message,setMessage]=useState(''),[busy,setBusy]=useState(false)
   const signature=JSON.stringify([sceneId,{...rig,rear:{...rig.rear,shift:0}}])
@@ -43,6 +44,7 @@ export function StitchPanel({open,close,sceneId,rig,capture}:Props){
     finally{setBusy(false)}
   }
   if(!open)return null
+  const plan=fieldPlan(rig)
   return <Dialog title="移轴接片" close={close}>
     <p>固定镜头和后背方向，用后组横移记录两张有重叠的全幅照片。网格、峰值和放大镜只用于取景。</p>
     {first&&<p>第一张横移 <b>{first.shift.toFixed(1)} mm</b>　当前横移 <b>{shift.toFixed(1)} mm</b></p>}
@@ -52,5 +54,9 @@ export function StitchPanel({open,close,sceneId,rig,capture}:Props){
       {pano&&<a download="Obscura-stitch.png" href={pano}>保存接片</a>}
       {first&&<button disabled={busy} onClick={()=>{setFirst(null);setPano('');setMessage('')}}>重新开始</button>}
     </div>
+    <h3>移动镜头会怎样？</h3>
+    {plan?<><p>以当前设置为中心，左右各移 {Number((plan.step/2).toFixed(1))} mm。先移动后背，再试着只移动镜头。点接缝对照近景和远景，拍完自动复位。</p>
+      <div className="stitch-buttons"><button disabled={busy} onClick={compare}>比较两种接法</button></div></>:
+      <p>把前后组的俯仰和摆动归零，横移左右各留出至少 1 mm，再比较两种接法。</p>}
   </Dialog>
 }

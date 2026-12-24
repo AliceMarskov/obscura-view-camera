@@ -1,0 +1,82 @@
+[
+  {
+    "file": "coast-cedar-light.webp",
+    "asset": "cedar-light-e66bf1bacc5b.webp",
+    "width": 3072,
+    "height": 1536,
+    "scale": 4,
+    "bytes": 76706,
+    "sourceHash": "7da305c703d8fbd559a6d331db64f5f6585d6d0a4cb4b5f67c7602ad62a22649",
+    "hash": "e66bf1bacc5bb0c25e828cea2602a11fa530c54ee4e4f6aa004c1f7f88dfe274"
+  },
+  {
+    "file": "coast-yard-light.webp",
+    "asset": "yard-light-09a045eec414.webp",
+    "width": 1280,
+    "height": 1280,
+    "scale": 4,
+    "bytes": 81124,
+    "sourceHash": "360199031cae1586f81243b71d0a8f7f440aeb11e31b58010b51a24b160a800e",
+    "hash": "09a045eec4140dc0bb61b94f2acca6f61410e385fc813ef9609304da634c0c55"
+  },
+  {
+    "file": "coast-wall-patina.webp",
+    "asset": "wall-patina-75f2492f7480.webp",
+    "width": 1536,
+    "height": 1536,
+    "scale": 8,
+    "bytes": 34552,
+    "sourceHash": "2543840be58eb624aa1d2fac9d16a0f8cf68b97053cc449cb4222a7e8b56cdf7",
+    "hash": "75f2492f7480411facb71516ae7a6baeeadf08567a0eec811df796c00f063104"
+  },
+  {
+    "file": "coast-timber-detail.webp",
+    "asset": "timber-detail-06bb194724a7.webp",
+    "width": 1024,
+    "height": 1024,
+    "scale": 8,
+    "bytes": 49778,
+    "sourceHash": "732cef8b19167089bbc21631eb690e20a1fa781edf46a0e5128eaa089732e501",
+    "hash": "06bb194724a7a221743bd688d1b61972a02af0027dbc8033b74529fb086fc283"
+  },
+  {
+    "file": "coast-grains.webp",
+    "asset": "grains-fe3459b91718.webp",
+    "width": 512,
+    "height": 512,
+    "scale": 8,
+    "bytes": 9826,
+    "sourceHash": "28b2ac07ff5bb6a2fdb46a80f2dd4b20f83648a7182c6bb45d4da720592c3610",
+    "hash": "fe3459b91718833625a902191c0b144a79a2c94efdce4dcf51a698d33a21071b"
+  },
+  {
+    "file": "coast-loft-light.webp",
+    "asset": "loft-light-ee7949167b12.webp",
+    "width": 1024,
+    "height": 1024,
+    "scale": 4,
+    "bytes": 21208,
+    "sourceHash": "7359caf8d698ea04c569b5e7df61d974c39ce4ed64ec616fcd768679ffe198dd",
+    "hash": "ee7949167b12fb516b1f190c7d489499d27d6d00c869e5bb1c3a8390c9633ff3"
+  },
+  {
+    "file": "coast-upper-windows.webp",
+    "asset": "upper-windows-ec1cd7fa49ac.webp",
+    "width": 1536,
+    "height": 1280,
+    "scale": 8,
+    "bytes": 46684,
+    "sourceHash": "868dc553e455d546df0862eab856cccd3ceb52bc5667847c6b891a3eba145480",
+    "hash": "ec1cd7fa49ac4769ac4390ca74febea51a681f49e5910c5bd1a86e3e5646ace7"
+  },
+  {
+    "file": "coast-west-window.webp",
+    "asset": "west-window-62f108183ada.webp",
+    "width": 1792,
+    "height": 1008,
+    "scale": 8,
+    "bytes": 32742,
+    "sourceHash": "a9a4c4afc9b2d84f6e1137dbbca214b1c72dac640867b0426ecdf45599f73190",
+    "hash": "62f108183ada0db6b52346c8961811fbd51fc1933ed9fef0c8ccb6ff464f6036"
+  }
+]

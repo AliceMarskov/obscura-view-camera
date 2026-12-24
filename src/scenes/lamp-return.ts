@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {sceneryLoading} from './photographic.ts'
+import {imageAsset} from './photographic.ts'
 
 export const lampReturnRange=2
 export function lampReturnReceivers(set:T.Group){
@@ -34,16 +34,16 @@ export function applyLampReturn(set:T.Group){
     }
     material.customProgramCacheKey=()=>cacheKey+'.localDiffuseReturn'
   }
-  new T.ImageLoader(sceneryLoading).load('./scenery/lamp-indirect.webp',image=>{
+  void imageAsset('lamp-indirect.webp',image=>{
     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height
     const dc=canvas.getContext('2d')!;dc.drawImage(image,0,0)
     const bytes=dc.getImageData(0,0,canvas.width,canvas.height).data
     let offset=4
-    if(bytes[0]!==76||bytes[1]!==82||bytes[2]!==1)return
+    if(bytes[0]!==76||bytes[1]!==82||bytes[2]!==1)throw Error('Invalid lamp return')
     for(const {geometry} of receivers){
       const attr=geometry.getAttribute('lampReturn') as T.BufferAttribute
       const count=bytes[offset]+256*bytes[offset+1]+65536*bytes[offset+2]
-      if(count!==attr.count||offset+4*(1+count)>bytes.length)return
+      if(count!==attr.count||offset+4*(1+count)>bytes.length)throw Error('Incorrect lamp return count')
       offset+=4
       for(let j=0;j<count;j++,offset+=4)for(let c=0;c<3;c++)
         attr.array[3*j+c]=bytes[offset+c]

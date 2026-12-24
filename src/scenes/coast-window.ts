@@ -20,9 +20,9 @@ export const upperWindowField = `
   uniform sampler2D upperRadiance;
   varying vec2 paneUV,paneCell;
   vec3 upperTile(vec2 probe,vec2 angle,float broad) {
-    vec2 pixels=vec2(${upperWindows.tile*2}.,${upperWindows.tile}.);
     const vec2 grid=vec2(${upperWindows.cols*upperWindows.samplesU}.,${upperWindows.rows*upperWindows.samplesV}.);
     vec2 atlas=vec2(textureSize(upperRadiance,0));
+    vec2 pixels=vec2(1.,.5)*(atlas.x/grid.x);
     vec2 origin=probe*pixels;
     if(broad>.5){
       float sharpHeight=grid.y*pixels.y;
@@ -59,7 +59,7 @@ export const westWindowField = `
   varying vec2 paneUV, paneCell;
   vec3 readWestLight(vec2 probe, vec2 angle, float film) {
     const vec2 grid=vec2(${westWindow.cols*westWindow.samplesU}.,${westWindow.rows*westWindow.samplesV}.);
-    const float pixels=${westWindow.tile}.;
+    float pixels=float(textureSize(westRadiance,0).x)/(grid.x*2.);
     vec2 texel=clamp(angle*pixels,vec2(.5),vec2(pixels-.5))/pixels;
     return ${westWindow.range}*texture2D(westRadiance,
       (probe+texel+vec2(film*grid.x,0.))/vec2(grid.x*2.,grid.y)).rgb;

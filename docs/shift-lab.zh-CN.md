@@ -1,8 +1,22 @@
 # 中画幅移轴对照台 · 试拍手册
 
-[在线试拍](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [离线下载](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) · [English](shift-lab.en.md) · [大画幅手册](optics.zh-CN.md) · [与大画幅 1.1.0 合并下载](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip)
+[在线试拍](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [离线下载](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.3.0) · [English](shift-lab.en.md) · [大画幅手册](optics.zh-CN.md) · [与大画幅 1.2.0 合并下载](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0-Shift-Lab-v0.3.0.zip)
 
 先挑一个拍摄地点，再挑机位。两台相机都按 43.8 × 32.9 mm 计算。换镜时脚架留在原地，换机位会重新载入该处的拍摄参数。以下六张照片均为对照台在 1× 下导出的完整画面，链接可以直接打开对应设置。
+
+点顶栏的书本图标打开[中英文试拍手册](images/shift-help.webp)。网页和默认下载保留原精度素材。可选的[轻量版](../README.md)对部分贴图做了有损压缩，需支持 AVIF。手机端为试用版，目前只在桌面模拟环境中验证。
+
+## 同机位换一支镜头
+
+先「留作 A」，再换镜头或机身。点「对照读数」，分开看脚架有没有挪动、相机朝向是否一致、两个入瞳相距多少。附近有门框或桌沿时，入瞳移动几毫米也可能改变前后景的相对位置。即使在 4× 下，表内的视角和像圈也按整幅计算。
+
+点「用 B 的镜头在 A 机位重拍」，让 B 回到 A 的脚架位置、方向和放大区域。程序保留 B 的安装方式和镜头曲线选项，按其行程、近摄和光圈限制调整参数。譬如从转接的 55 mm 上移 10 mm 改用老蛙 55 mm，中画幅限位会把 B 的移轴量收至 8 mm。改变的数值会提前列出。
+
+用下节的低机位比较，A 的塔尖超出画面约 1.48 mm，B 留白约 1.09 mm。此时同一脚架上的两个模拟入瞳相距 10 mm。表中「图外」表示相应像高已超出项目收录的曲线范围。取景画面没有根据 MTF 曲线模拟锐度。
+
+![保留玛米亚 55 mm 的取景，比较技术相机的行程和塔尖留白](images/shift-readings.webp)
+
+在「三张接片」中切换「固定镜头」和「固定机身」会重拍一组。沿虚线拖动金色方框，再点「叠看」检查相邻两张原片。读数的计算方法见[接片与视差](field-exercises.zh-CN.md)。
 
 ## 科德角 · 还差多少才能把塔尖拍全？
 

@@ -21,7 +21,9 @@ import {type LoupeZoom,type FilmPoint} from './focus-feedback'
 import {GroundGlass} from './ground-glass'
 import type {CoastOpening} from './scenes/coast'
 import {ProbeSurfaces} from './probe-surfaces'
-import {onSceneryReady,sceneryIsReady,sceneryLoading} from './scenes/photographic'
+import {onDetailReady,onSceneryReady,sceneryIsReady,sceneryLoading} from './scenes/photographic'
+import {stopOverview} from './scenes/coast-overview'
+import {loadState,recoverAsset} from './load-status'
 import {loadWeighbridge,previousDoorway,weighbridgeDesk,weighbridgeFramings} from './scenes/weighbridge'
 import {weighbridgeSky} from './scenes/weighbridge-sky'
 import {coastGroundHeight} from './scenes/coast-land'
@@ -134,6 +136,14 @@ export class Bench {
     this.helpers.add(this.planeFaces,this.constructionOutline)
     this.scene.add(this.cameraModel.group,this.helpers,this.rays,this.depthGuide)
     this.watchContext()
+    if(!this.liveProbe&&opening?.coast.radiance!==undefined){
+      this.coastRadiance=opening.coast.radiance
+      this.coastRadianceRequested=true
+    }
+    this.clean.push(onDetailReady(()=>{
+      this.film.setState(this.rig)
+      this.dirty=true
+    }))
     this.configureEnvironment()
     this.prepareViewMaterials(this.subject.group)
     this.loadSceneModel()
@@ -275,7 +285,7 @@ export class Bench {
     const job='weighbridge-model-decode'
     sceneryLoading.itemStart(job)
     this.film.renderer.clear()
-    this.modelLoad=loadWeighbridge().then(model=>{
+    this.modelLoad=recoverAsset('weighbridge.glb',loadWeighbridge).then(model=>{
       if(this.closed||this.subject!==subject){disposeObjects(model);return}
       subject.group.add(model)
       const photo=model.clone(true)
@@ -571,11 +581,12 @@ export class Bench {
     this.scene.remove(this.subject.group);this.photoScene.remove(this.photoSubject)
     this.floor.clear()
     const coast=this.subject.spec.id==='coast-station'
-    if(coast&&id==='lamp-workshop'&&sceneryIsReady()&&!this.liveProbe){
+    if(coast&&id==='lamp-workshop'&&sceneryIsReady()&&!loadState().preview&&!this.liveProbe){
       const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory??0
       const compact=matchMedia('(pointer:coarse), (max-width:900px)').matches
       this.coastCache.keep(this.subject,!compact&&memory>=8)
     }
+    if(coast)stopOverview()
     disposeObjects(this.subject.group,this.coastCache.subject!==this.subject)
     if(id==='weighbridge'){
       this.evictCoast()
@@ -602,9 +613,9 @@ export class Bench {
   setFocusPin(canvas:HTMLCanvasElement|null,center?:FilmPoint,zoom?:LoupeZoom){this.film.setFocusPin(canvas,center,zoom)}
   setLoupe(zoom:LoupeZoom,center?:FilmPoint){this.film.setLoupe(zoom,center)}
   probeOccluded(key:string,lensOrigin:V,point:V){return this.surfaces.occluded(key,lensOrigin,point)}
-  pickFilm(p:FilmPoint):V|null{
-    const {lens,film}=frames(this.rig)
-    const ray=objectRay(lens,film,this.rig.focal,p.x,p.y,0,0)
+  pickFilm(p:FilmPoint,r=this.rig):V|null{
+    const {lens,film}=frames(r)
+    const ray=objectRay(lens,film,r.focal,p.x,p.y,0,0)
     return this.surfaces.pick(ray.origin,ray.direction)
   }
   setLayers(layers:Layers){
@@ -697,17 +708,23 @@ export class Bench {
     this.depthGuide.update(lens,film,this.rig,this.subject.spec.bounds,view)
   }
   private async waitForSubject(){
+    if(loadState().preview||loadState().missing.length)throw Error('请等待场景细节载入完成。')
     const subject=this.subject
     await this.modelLoad
     if(this.closed||subject!==this.subject||!this.modelReady)throw Error('取景场景已更换或载入失败。')
   }
   async capture(){await this.waitForSubject();return this.film.captureFullFrame(this.photoScene)}
+  async exposeSheet(check:()=>void){
+    await this.waitForSubject();check()
+    return this.film.captureCanvas(this.photoScene,check)
+  }
   async capturePrint(signal?:AbortSignal){await this.waitForSubject();return this.film.capturePrint(this.photoScene,signal)}
   private evictCoast(){
     if(this.coastCache.subject)disposeObjects(this.coastCache.subject.group)
     this.coastCache.clear()
   }
   dispose(){
+    stopOverview()
     this.closed=true;this.lampEnvironment?.dispose()
     this.releaseViewMaterials()
     this.evictCoast();releaseSandFields()

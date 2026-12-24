@@ -19,7 +19,8 @@ def office_owners(doc):
         groups.setdefault(view,set()).add((owner,role))
     def texture(index):
         entry = doc['textures'][index]
-        image = entry.get('extensions',{}).get('EXT_texture_webp',entry)['source']
+        ext = entry.get('extensions',{})
+        image = ext.get('EXT_texture_avif',ext.get('EXT_texture_webp',entry))['source']
         return doc['images'][image]['bufferView']
     for mesh in doc['meshes']:
         owner = mesh['name'].removeprefix('Weighbridge ')
@@ -103,7 +104,7 @@ def coast_contents(assets):
         'sand': ('terrain.bin','apron-sun.webp','yard-light.webp','grains.webp','sand.webp'),
         'buildingSurfaces': ('wall-patina.webp','joinery-wash.bin','timber-detail.webp','cedar-light.webp','loft-light.webp',
                              'diffuse.webp','cedar.webp','sill-traces.webp','oxide-red.webp'),
-        'windowReflections': ('upper-windows.webp','west-window.webp'),
+        'windowReflections': ('upper-windows.webp','west-window.webp','upper-windows.avif','west-window.avif'),
         'materialReflection': ('reflection.bin','environment.bin'),
         'sky': ('sky.hdr','sky.bin'),
         'grass': ('marram.webp','marram-light.webp'),

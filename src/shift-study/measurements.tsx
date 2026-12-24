@@ -83,6 +83,8 @@ export function Measurements({p,l,close}:{p:Pose;l:Lens;close:()=>void}){
   const refs=[...(tech?['cfv']:['gfx','gfx1']),...l.links] as (keyof typeof sources)[]
   const shiftSteps=[0,3,5,8,10,15,18].filter(v=>v<=l.shift)
   const data=stitchData(p,l),field=l.field
+  const distortion=field&&p.profile?sampleAt(field.distortion,m.chartHeight):undefined
+  const illumination=r.digital?.illumination?sampleAt(r.digital.illumination,m.chartHeight):undefined
   return <dialog ref={ref} onCancel={close} aria-label="镜头资料与测算" onClick={e=>{if(e.target===ref.current)close()}}>
     <header><div><small>{family(l)}</small><h2>{l.name}</h2></div><button aria-label="关闭资料" onClick={close}><X/></button></header>
     <div className="info-pane">
@@ -97,8 +99,8 @@ export function Measurements({p,l,close}:{p:Pose;l:Lens;close:()=>void}){
       </div>
       <p>全画幅横拍后裁成 4:3（32 × 24 mm），同一水平视角对应 {(l.f*32/43.8).toFixed(1)} mm。以无穷远为准，全画幅 35 mm 这样裁切后，相当于中画幅横拍约 47.9 mm。</p>
       <Chart p={p} l={l}/>
-      {field&&<p>{field.scale} 畸变按半径每 5 mm 读图，径向反算取景位置。{p.profile?`当前折算角点畸变约 ${sampleAt(field.distortion,m.chartHeight)?.toFixed(2)}%。`:'已关闭曲线。'}
-        {r.digital?.illumination?`相对照度约 ${((sampleAt(r.digital.illumination,m.chartHeight)??0)*100).toFixed(0)}%。`:'该设置按理想孔径计算照度。'}光圈与距离偏离原图条件时仅作近似。</p>}
+      {field&&<p>{field.scale} 畸变按半径每 5 mm 读图，径向反算取景位置。{!p.profile?'已关闭曲线。':distortion===undefined?'最远角超出畸变图范围。':`当前折算角点畸变约 ${distortion.toFixed(2)}%。`}
+        {!r.digital?.illumination?'该设置按理想孔径计算照度。':illumination===undefined?'最远角超出照度图范围。':`相对照度约 ${(illumination*100).toFixed(0)}%。`}光圈与距离偏离原图条件时仅作近似。</p>}
       <h3>这块感光面需要多大的像圈</h3>
       <table><thead><tr><th>移轴量</th><th>竖移所需直径</th><th>横移所需直径</th></tr></thead>
       <tbody>{shiftSteps.map(s=><tr key={s}><th>{s} mm</th><td>{(2*requiredRadius(m.width,m.height,0,s)).toFixed(2)} mm</td>

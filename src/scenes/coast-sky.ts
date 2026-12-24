@@ -13,7 +13,7 @@ export const coastDaylight={
   marineHorizon:[.39,.60,.83],marineExtinctionPerMetre:.0021
 }
 export function coastSkyMap(){
-  const texture=typeof document==='undefined'?new DataTexture():new ScenerySkyLoader(2048,1024).load('./scenery/coast-sky.bin')
+  const texture=typeof document==='undefined'?new DataTexture():new ScenerySkyLoader(2048,1024).sky('coast-sky.bin')
   texture.wrapS=RepeatWrapping
   return texture
 }

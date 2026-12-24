@@ -1,8 +1,33 @@
 # 科德角的晴天 / Cape Cod daylight
 
+网页构图预览的八张低分辨率纹理由现有场景素材生成，资产来源和授权沿用原图。核查清单在 [public/overview/index.json](../../public/overview/index.json)。原始尺寸、文件校验值和输出尺寸在构建和测试时检查。完整取景与离线文件都使用原图。
+
+For the web-only overview, rebuild the eight derived texture levels with `node artwork/coast/build-overview.mjs` at the project root, using Sharp 0.34.5 in the authoring environment. Pass the directory containing its private `node_modules` as argument 1 if needed. No Sharp binary ships in the viewer. Each derived layer inherits the corresponding asset credits. Remove superseded overview files after checking the new manifest.
+
 船库正面、西侧木瓦和沙地使用 Blender Cycles 计算的漫反射光照。太阳的方向取自实际场景，光源张角为 0.53°。第一次计算只开天空，记录直接天光和多次漫反射。第二次只开太阳，保留经沙地、遮棚和木墙反射的日光。浏览器根据表面朝向、遮挡情况和材质计算直射光及镜面反射。
 
 The front and west elevation maps store the ratio between local diffuse light and an unobstructed card of the same orientation over sand. Depth in the fourth channel prevents a recessed panel from picking up the light on the trim in front of it. The ground map stores outgoing scene-linear radiance for a unit-albedo Lambertian receiver, before the viewer applies the local sand colour. The bake uses the viewer's geometry and up to four diffuse bounces.
+
+### 取景机位的光照核对 / Matched-camera lighting checks
+
+墙面光照图乘回正墙、侧墙或檐底各自的参考值，再按物体的漫反射率着色。屋顶、塔楼及边角补用六个方向的低分辨率测量。每个方向 80 × 80，数据放在 `coast-diffuse.webp` 中原先留空的 512 × 80 区域。每个相邻采样点先按表面切平面检查深度，再插值，减少把背景的光带到檐口的问题。图集外的开阔沙滩以天空半球积分和坡度的一阶项估算天光，只适用于缓坡，无法重建每个远处物体之间的反弹光。
+
+The GPU restores the appropriate Cycles reference card before applying albedo. Six orthographic surveys fill 80 unused rows of the existing atlas. At a depth break the shader tests each tap against the receiver plane before interpolation. The exterior approximation on open sand uses the cosine integral of the same sky plus its first derivatives with respect to tilt. Highlights, reflection direction, optical projection and aperture integration remain live.
+
+下面的对照使用 90、150、210 mm 原机位，另将 210 mm 机位向右移 650 mm 后重新瞄准墙角。各取镜头中心光线，比对物方落点相差小于 12 mm 的可见表面，排除极暗样本。将物体本身的漫反射率除掉，分别比较直接阳光与其余漫射照明。使用光圈、胶片及玻璃取景效果的成片另行复拍。校准只适用于本场景的固定光源、几何和材质假设。
+
+Run on a fresh export after building the viewer. Cycles renders the primary ray, skylight, solar and indirect passes separately at the simulated bellows distance and film offset. A second camera moves 650 mm and re-aims at the boathouse. The comparison masks positions differing by 12 mm or more and excludes nearly black receivers. Use the full viewer separately for finite-aperture photographs.
+
+```sh
+npm run build
+node artwork/coast/export-station.mjs .preview/measure-coast
+node artwork/coast/meter-views.mjs .preview/measure-coast
+blender --background --factory-startup --python-exit-code 1 -P artwork/coast/bake-daylight.py -- .preview/measure-coast --meter-views
+node artwork/coast/meter-runtime.mjs .preview/measure-coast trial
+blender --background --factory-startup --python-exit-code 1 -P artwork/coast/compare_views.py -- .preview/measure-coast trial --check
+```
+
+`verification/coast-bounce.mjs` 只改变环境反射探针里沙地的颜色。需要测量沙地对漫反射的贡献时，使用上述 Cycles 黑沙对照。The black-sand exposure in Cycles isolates the contribution to diffuse lighting. The runtime probe control changes only the probe, keeping the baked diffuse term intact.
 
 科德角的太阳高度为 15°，从红门正面朝陆地一侧偏 61°。从沙路望去，海侧上空是淡蓝，越接近右侧低空，空气越偏暖白。海平线上方有一层较冷的薄霭。天空、海面反光、西窗与塔窗，以及 Cycles 里照亮木瓦和沙地的天光，都取自同一张有方向的 HDR 全景图。海面延伸至约 8 公里，并按地球曲率下降。海面到镜头的视线每经过约 480 米，来自水面的光约保留 37%，其余逐渐换成该方向的低空颜色。这里用固定天气和均匀的近海能见度近似参考图的气氛。
 
@@ -77,7 +102,10 @@ python artwork/coast/wall-patina.py
 python artwork/coast/test_marram_canopy.py
 node --experimental-strip-types artwork/coast/export-station.mjs .preview/coast-daylight
 blender --background --factory-startup --python-exit-code 1 -P artwork/coast/bake-daylight.py -- .preview/coast-daylight
+blender --background --factory-startup --python-exit-code 1 -P artwork/coast/bake-daylight.py -- .preview/coast-daylight --outer
 python artwork/coast/pack-daylight.py .preview/coast-daylight public/scenery
+node artwork/coast/sky-integral.mjs .preview/coast-daylight src/scenes/coast-cards.json
+node artwork/coast/build-overview.mjs
 node verification/coast-bounce.mjs .preview/coast-response
 ```
 

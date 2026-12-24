@@ -1,6 +1,7 @@
 import {add,sub,mul,rotate,tripodPivot,frames,initial,dot,project,type V,type Rig} from '../optics.ts'
 import type {SceneId} from '../scenes.ts'
 import type {FilmPoint} from '../focus-feedback.ts'
+import {printSize,type StitchPlan} from '../stitch-plan.ts'
 import type {Lens} from './profiles.ts'
 
 export type Axis='vertical'|'horizontal'
@@ -90,7 +91,7 @@ export function makeRig(pose:Pose,lens:Lens):Rig{
 }
 
 export function sampleAt(data:readonly number[],h:number,step=5,end=(data.length-1)*step){
-  if(h<0||h>end)return undefined
+  if(!Number.isFinite(h)||h<0||h>end||data.length<2)return undefined
   const i=Math.min(Math.floor(h/step),data.length-2)
   const next=i===data.length-2?end:(i+1)*step
   return data[i]+(data[i+1]-data[i])*(h-i*step)/(next-i*step)
@@ -179,11 +180,12 @@ export function meter(p:Pose,l:Lens){
   return {radius,chartHeight,x,y,width:r.width,height:r.height,horizontal:span(r.width,x,y),vertical:span(r.height,y,x),
     eq:diagonalEq(l.f),sideLimit:filmRadiusLimit(r.width,r.height,p.axis)}
 }
+export function studyPlan(p:Pose,l:Lens):StitchPlan{
+  const pose=fitPose(p,l)
+  return {base:makeRig({...pose,shift:0},l),vertical:p.axis==='vertical',step:Math.abs(pose.shift),count:3,fixed:fixedLens(p,l)}
+}
 export function stitchData(p:Pose,l:Lens){
-  const r=makeRig(p,l)
-  const vertical=p.axis==='vertical',s=Math.abs(p.shift)
-  const width=r.width+(vertical?0:2*s),height=r.height+(vertical?2*s:0)
-  const separation=fixedLens(p,l)?0:2*s
-  return {width,height,overlap:(vertical?r.height:r.width)-s,
-    disparity:separation*r.extension*(1/1000-1/10000)}
+  const plan=studyPlan(p,l)
+  const separation=plan.fixed?0:2*plan.step
+  return {...printSize(plan),disparity:separation*plan.base.extension*(1/1000-1/10000)}
 }

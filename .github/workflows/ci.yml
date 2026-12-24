@@ -23,9 +23,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Verify the offline HTML, ZIP, notices and scene inventory
-        run: npm run package:offline
-      - name: Verify the medium format entry and both offline packages
-        run: |
-          npm run package:study
-          python -X utf8 package-offline.py --pair
+      - run: npm run audit:site
+      - name: Check both camera editions, asset profiles, download contents and sizes
+        run: npm run package:release
+      - name: Stage both sets of versioned downloads without publishing
+        run: node verification/distribution.mjs --both

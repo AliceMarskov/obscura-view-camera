@@ -1,5 +1,5 @@
-import {DataTextureLoader,DataUtils,HalfFloatType,LinearSRGBColorSpace} from 'three'
-import {sceneryLoading} from './photographic.ts'
+import {DataTextureLoader,DataTexture,DataUtils,HalfFloatType,LinearSRGBColorSpace,LinearFilter} from 'three'
+import {sceneryLoading,binaryAsset} from './photographic.ts'
 import {readSceneryField} from '../scenery-field.ts'
 
 /** Same RGBE-to-binary16 conversion and sampling settings as the source HDR.
@@ -8,6 +8,17 @@ export class ScenerySkyLoader extends DataTextureLoader {
   private width:number
   private height:number
   constructor(width:number,height:number){super(sceneryLoading);this.width=width;this.height=height}
+  sky(file:string,onReady?:(map:DataTexture)=>void){
+    const map=new DataTexture()
+    map.minFilter=map.magFilter=LinearFilter
+    void binaryAsset(file,buffer=>{
+      const {data,width,height,flipY,colorSpace,type}=this.parse(buffer)
+      map.image={data,width,height}
+      map.type=type;map.flipY=flipY;map.colorSpace=colorSpace;map.needsUpdate=true
+      onReady?.(map)
+    })
+    return map
+  }
   parse(buffer:ArrayBuffer){
     const {width,height}=this
     const [rgbe]=readSceneryField(buffer,width,height,4,8,1)

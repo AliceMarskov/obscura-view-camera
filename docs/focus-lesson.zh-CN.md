@@ -2,7 +2,7 @@
 
 [正常取景](https://alicemarskov.github.io/obscura-view-camera/) · [直接开始演示](https://alicemarskov.github.io/obscura-view-camera/?lesson=focus) · [English](focus-lesson.en.md) · [返回大画幅手册](optics.zh-CN.md)
 
-打开大画幅取景台会看到正常取景画面。点顶栏「学对焦」，或在「手册」中点「开始演示」。演示使用地磅房的 210 mm 机位，固定后背和脚架，前组绕镜心俯仰。每个步骤都有起始预设，点选步骤可从头重做。手机上用顶部的「毛玻璃」「作图」「机位」切换，桌面上可并排观察。
+打开大画幅取景台会看到正常取景画面。在「实拍课」中选「前组俯仰」，或在「手册」里点「开始演示」。演示使用地磅房的 210 mm 机位，固定后背和脚架，前组绕镜心俯仰。每个步骤都有起始预设，点选步骤可从头重做。手机上用顶部的「毛玻璃」「作图」「机位」切换，桌面上可并排观察。[继续练习摆动与透视](field-exercises.zh-CN.md)
 
 ![桌面演示，游砣与磅单同时合焦](images/lesson-desktop.webp)
 

@@ -1,8 +1,22 @@
 # Obscura Shift Lab · Field guide
 
-[Open Shift Lab](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [Offline downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.2.1) · [中文](shift-lab.zh-CN.md) · [4×5 field guide](optics.en.md) · [Combined ZIP with View Camera 1.1.0](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.1.0/Obscura-4x5-v1.1.0-Shift-Lab-v0.2.1.zip)
+[Open Shift Lab](https://alicemarskov.github.io/obscura-view-camera/shift-study.html) · [Offline downloads](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.3.0) · [中文](shift-lab.zh-CN.md) · [4×5 field guide](optics.en.md) · [Combined ZIP with View Camera 1.2.0](https://github.com/AliceMarskov/obscura-view-camera/releases/download/large-format-v1.2.0/Obscura-4x5-v1.2.0-Shift-Lab-v0.3.0.zip)
 
 Choose a scene and a camera position. Both systems use a 43.8 × 32.9 mm sensor. Changing lenses keeps the tripod in place. Selecting a position recalls its setup. The six pictures below are full frames exported at 1× from the simulator. Each link loads the pictured settings.
+
+Open the book icon (试拍手册) for the [bilingual guide](images/shift-help-en.webp). The site and standard download use Original textures. The optional [Compact download](../README.en.md) requires AVIF and compresses selected textures. The camera interface is in Chinese. Phone support is experimental and tested in desktop emulation.
+
+## Repeat a shot with another lens
+
+Select 留作 A, then change lens or camera. Open 对照读数 to check support position, camera direction and the separation between the two modelled entrance pupils. Even a small shift of the pupil can move a nearby post against a distant wall. The figures for angle of view and image circle refer to the whole sensor at every loupe setting.
+
+Choose 用 B 的镜头在 A 机位重拍 to put B at A’s position, orientation and magnification. B keeps its mounting and lens profile settings. Its travel, aperture and close-focus limits still apply. For instance, switching from an adapted 55 mm shifted 10 mm to the Laowa 55 mm limits B to 8 mm. The dialog lists these adjustments before you take the shot.
+
+In the low-angle example below, the finial projects 1.48 mm beyond frame A and has 1.09 mm of headroom in B. The two modelled entrance pupils are 10 mm apart. 图外 means the corner falls beyond the available chart. The viewfinder does not extrapolate sharpness.
+
+![The adapted Mamiya 55 and the technical camera compared at the same support position](images/shift-readings.webp)
+
+In 三张接片, switch between 固定镜头 and 固定机身 to take a second series. Drag the gold rectangle along either seam. Choose 叠看 to inspect the overlapping originals. See [seams and parallax](field-exercises.en.md) for the calculation.
 
 ## Cape Cod · Can the tower and the doors fit?
 

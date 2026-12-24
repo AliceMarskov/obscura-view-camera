@@ -182,6 +182,17 @@ async function capture(){
         assert.equal(Number(await yaw.inputValue()),-41)
         await save('east-wall90',{...wide,yaw:-41})
       }
+      if(options.includes('--materials')){
+        for(const [name,lens,x,y] of [
+          ['sun-on-floor','wide90',.404,.914],['jacket','wide90',.748,.618],
+          ['sill','wide90',.602,.504],['panelling','wide90',.956,.564],
+          ['warehouse','standard150',.461,.27],['platform','standard150',.644,.578],
+          ['desk','desk210',.488,.578]
+        ]){
+          await menu.selectOption(lens)
+          await loupe(name+'-4x',x,y,rigForFraming(scene,lens))
+        }
+      }
       if(options.includes('--return-office')){
         const selector=page.getByRole('combobox',{name:'场景',exact:true})
         for(const other of ['lamp-workshop','coast-station','weighbridge']){

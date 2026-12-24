@@ -1,20 +1,23 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type PointerEvent as Pointer} from 'react'
 import {createRoot} from 'react-dom/client'
 import {EditionMenu} from '../EditionMenu'
-import {Aperture,Camera,Check,Columns2,Download,Focus,GalleryHorizontalEnd,Grid3x3,Info,RotateCcw,RotateCw,ScanLine,X} from 'lucide-react'
+import {useLoadState,PreviewLabel,MissingAsset,OpeningView} from '../LoadFeedback'
+import {Aperture,BookOpen,Camera,Check,Columns2,Download,Focus,GalleryHorizontalEnd,Grid3x3,Info,RotateCcw,RotateCw,ScanLine,X} from 'lucide-react'
+import {StudyManual} from './StudyManual'
 import {StudyView} from './view'
 import {placement} from './placement'
 import {createViewRenderer} from '../ground-glass'
-import {coastTerrainReady,prepareCoastTerrain} from '../coast-terrain'
+import {coastTerrainReady,openCoast,prepareCoastTerrain} from '../coast-terrain'
 import type {CoastOpening} from '../scenes/coast'
 import {waitForAssetGroup} from '../navigation'
 import {scenePresets,type SceneId} from '../scenes'
 import {filmWindow,panFilmWindow,screenToFilm,type FilmPoint,type LoupeZoom} from '../focus-feedback'
 import {Dial,type DialProps} from '../Dial'
-import {anchorMargin,basePose,fitPose,fixedLens,focusAtPoint,focusMinimum,framingBand,makeRig,meter,stations,toIdeal,type Pose} from './model'
+import {anchorMargin,basePose,fitPose,fixedLens,focusAtPoint,focusMinimum,framingBand,makeRig,meter,stations,studyPlan,toIdeal,type Pose} from './model'
 import {lenses,systems,type System,type Lens} from './profiles'
 import {Coverage,Measurements,family,risk,sign} from './measurements'
-import {stitch} from './capture'
+import {StitchReview} from '../StitchReview'
+import {CompareReadings} from './CompareReadings'
 import './study.css'
 
 type Setting='shift'|'tilt'|'focus'|'aperture'|'x'|'y'|'z'|'pitch'|'yaw'
@@ -26,6 +29,12 @@ const controls:Setting[]=['shift','tilt','focus','aperture']
 const movement:Setting[]=['y','z','x','pitch','yaw']
 document.documentElement.dataset.runningEdition='obscura-shift-study'
 const startArgs=new URLSearchParams(location.hash.slice(1))
+// Following a second trial link in this tab may change only the fragment.
+// Restart the entry loader so the right offline asset group is opened too.
+window.addEventListener('hashchange',()=>{
+  const requested=new URLSearchParams(location.hash.slice(1))
+  if(['scene','station','lens'].some(k=>requested.has(k)))location.reload()
+})
 const openingStation=stations.find(s=>s.scene===startArgs.get('scene')&&s.name===startArgs.get('station'))
   ??stations.find(s=>s.scene===startArgs.get('scene'))??stations[0]
 const firstLens=lenses.find(l=>l.id===startArgs.get('lens'))??lenses[0]
@@ -71,7 +80,9 @@ function App(){
   const [zoom,setZoom]=useState<LoupeZoom>(1),[center,setCenter]=useState(zero)
   const [setting,choose]=useState<Setting>('shift')
   const [pin,setPin]=useState<Photo|null>(null),[compare,showCompare]=useState(false)
-  const [panorama,setPanorama]=useState<Awaited<ReturnType<typeof stitch>>|null>(null)
+  const [panorama,setPanorama]=useState(false)
+  const [manual,showManual]=useState(false)
+  const [readingPair,readPair]=useState(false)
   const [ready,setReady]=useState(false)
   const bench=useRef<StudyView|null>(null),glass=useRef<HTMLCanvasElement>(null)
   const drag=useRef<Drag|null>(null)
@@ -82,9 +93,11 @@ function App(){
   const tech=l.system==='technical',fixed=fixedLens(p,l),vertical=p.axis==='vertical'
   const heightOffset=scene==='lamp-workshop'?.945:0
   const disabled=!!busy||loading||!booted||!!error
+  const assets=useLoadState()
+  const waiting=disabled||assets.preview||!!assets.missing.length
   const position=movement.includes(setting)
   const aspect=rig.width/rig.height
-  const uiStatus=error||busy||(loading?'正在准备场景…':!ready?'正在成像…':'')
+  const uiStatus=error||busy||(loading?'正在准备场景…':!ready&&!assets.preview?'正在成像…':'')
   const zoomLabel=zoom+'×'
   const base=basePose(station)
   const caption=l.name+'  ·  '+(vertical?'竖移 ':'横移 ')+sign(p.shift)+' mm  ·  f/'+p.aperture
@@ -101,9 +114,7 @@ function App(){
       let renderer:ReturnType<typeof createViewRenderer>|undefined
       try{
         if(openingStation.scene==='coast-station'){
-          const prepared=prepareCoastTerrain(()=>active,coast)
-          renderer=createViewRenderer(glass.current!)
-          await prepared
+          renderer=await openCoast(glass.current!,coast,()=>active)
         }
         if(!active)return
         const safe=placement(openingStation.scene,p).pose
@@ -133,6 +144,7 @@ function App(){
     return ()=>clearTimeout(t)
   },[tip])
   function magnify(z:LoupeZoom){
+    if(z!==1&&waiting)return
     setZoom(z)
     setCenter(z===1?zero:filmWindow(rig,z,center))
   }
@@ -178,7 +190,7 @@ function App(){
   }
   function pinA(){
     const film=bench.current?.film
-    if(!ready||disabled||!film?.available||film.pending)return
+    if(!ready||waiting||!film?.available||film.pending)return
     showTip('')
     setPin({frames:film.snapshot(),caption,zoom,pose:p,lens:l,center,station})
     showCompare(true)
@@ -189,7 +201,7 @@ function App(){
     setCenter(pin.center);choose('shift');showCompare(false)
   }
   async function save(){
-    if(disabled)return
+    if(waiting)return
     work('正在输出整幅…')
     try{
       const a=document.createElement('a')
@@ -198,12 +210,10 @@ function App(){
       a.click()
     }catch{showTip('本次取景被中断，请重试。')}finally{work('')}
   }
-  async function runStitch(){
-    if(!bench.current||disabled)return
+  function runStitch(){
+    if(!bench.current||waiting)return
     if(p.tilt||!p.shift){showTip('先把倾斜归零，选一个非零的移轴量。');return}
-    work('接片取景 1 / 3')
-    try{setPanorama(await stitch(bench.current,p,l,work))}
-    catch{showTip('拍摄中断，请重新取景。')}finally{work('')}
+    setPanorama(true)
   }
   function changeValue(k:Setting,v:number){
     if(k==='y')v-=heightOffset
@@ -255,7 +265,7 @@ function App(){
     const d=drag.current
     if(!d||d.id!==e.pointerId)return
     drag.current=null
-    if(d.moved||disabled)return
+    if(d.moved||waiting)return
     const box=e.currentTarget.getBoundingClientRect()
     const pt=screenToFilm(filmWindow(rig,zoom,center),(e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height)
     const hit=bench.current?.pickFilm(toIdeal(rig,pt))
@@ -277,6 +287,7 @@ function App(){
   }
   const marginText=edge&&(edge.side<0?'在画面侧边外':edge.bottom<0?'在画面下方':edge.top<0?'超出 '+(-edge.top).toFixed(1)+' mm':'余量 '+edge.top.toFixed(1)+' mm')
   return <main>
+    {(loading||!assets.preview)&&<MissingAsset state={assets}/>}
     <header className="mast">
       <h1 className="edition-brand"><Aperture size={24}/>暗箱 <em>移轴对照</em><EditionMenu scene={scene}/></h1>
       <div className="location">
@@ -289,15 +300,16 @@ function App(){
       </div>
       <div className="actions">
         <button onClick={()=>showInfo(true)}><Info/>镜头资料</button>
-        <button onClick={save} disabled={disabled} aria-label="保存整幅 PNG"><Download/><span>保存整幅</span></button>
+        <button aria-label="试拍手册" title="试拍手册 · Field guide" onClick={()=>showManual(true)}><BookOpen/><span>手册</span></button>
+        <button onClick={save} disabled={waiting} aria-label="保存整幅 PNG"><Download/><span>保存整幅</span></button>
       </div>
     </header>
     <div className="workspace">
       <section className="view">
         <div className="viewhead">
-          <span>{compare&&pin?'同场对照':family(l)}</span>
+          {compare&&pin?<button className="pair-readings" onClick={()=>readPair(true)} disabled={waiting}>对照读数</button>:<span>{family(l)}</span>}
           <div className="row">
-            <button disabled={!ready||disabled} onClick={pinA}><Camera/>{pin?'更新 A':'留作 A'}</button>
+            <button disabled={!ready||waiting} onClick={pinA}><Camera/>{pin?'更新 A':'留作 A'}</button>
             {pin&&<><button disabled={disabled} aria-pressed={compare} onClick={()=>showCompare(!compare)}><Columns2/>{compare?'单幅':'对照'}</button>
              <button disabled={disabled} onClick={restore}>调回 A</button><button aria-label="清除 A" disabled={disabled} onClick={()=>{setPin(null);showCompare(false)}}><X/></button></>}
           </div>
@@ -309,18 +321,20 @@ function App(){
                 onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp}
                 onLostPointerCapture={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
               <canvas ref={glass} aria-label="三维实景取景"/>
+              {!loading&&<PreviewLabel state={assets}/>}
               {grid&&<div className="grid"/>}
               {tip&&<p className="notice" role="status">{tip}</p>}
             </div>
             {compare&&pin&&<label>B · {caption} · {zoomLabel}</label>}
-            {uiStatus&&<div role="status" className={disabled?'loader':'rendering'}>{uiStatus}</div>}
+            {uiStatus&&<div role="status" className={disabled?'loader':'rendering'}>{loading&&!error?
+              <OpeningView state={assets} name={booted?'正在切换场景':names[scene]}/>:uiStatus}</div>}
           </div>
         </div>
         <div className="tools">
-          <div className="row">{([1,2,4] as const).map(z=><button key={z} disabled={disabled} aria-pressed={zoom===z} onClick={()=>magnify(z)}>{z}×</button>)}</div>
-          <small>{zoom===1?'点选对焦 · 拖动画面调整朝向':'拖动查看细节 · 点选对焦'}</small>
+          <div className="row">{([1,2,4] as const).map(z=><button key={z} disabled={waiting} aria-pressed={zoom===z} onClick={()=>magnify(z)}>{z}×</button>)}</div>
+          <small>{assets.preview?'拖动调整朝向 · 细节就绪后可对焦':zoom===1?'点选对焦 · 拖动画面调整朝向':'拖动查看细节 · 点选对焦'}</small>
           <div className="row">
-            <button aria-pressed={peak} disabled={disabled} onClick={()=>setPeak(!peak)}><Focus/>峰值</button>
+            <button aria-pressed={peak} disabled={waiting} onClick={()=>setPeak(!peak)}><Focus/>峰值</button>
             <button aria-pressed={grid} onClick={()=>setGrid(!grid)}><Grid3x3/>网格</button>
             <button disabled={disabled} onClick={()=>{update({portrait:!p.portrait});magnify(1)}}><RotateCw/>{p.portrait?'竖幅':'横幅'}</button>
           </div>
@@ -351,7 +365,7 @@ function App(){
             <button aria-pressed={position} onClick={()=>choose('y')}>移动机位</button>
           </div>
           <div className={'keys'+(position?' move':'')}>
-            {(position?movement:controls).map(k=><button key={k} disabled={k==='tilt'&&!l.tilt} aria-pressed={selected===k} onClick={()=>choose(k)}>
+            {(position?movement:controls).map(k=><button key={k} disabled={k==='tilt'&&!l.tilt||k==='focus'&&waiting} aria-pressed={selected===k} onClick={()=>choose(k)}>
               <small>{title(k)}</small><b>{k==='tilt'&&!l.tilt?'无组件':showValue(k)}</b>
             </button>)}
           </div>
@@ -401,23 +415,21 @@ function App(){
           <div className="options">
             <button title="保持画面中心的方向，以整机俯仰代替竖移" disabled={!vertical||!!p.tilt} onClick={()=>reframe(false)}>改用俯仰</button>
             <button title="将相机调平，竖移到接近原画面中心的方向" disabled={!vertical||!!p.tilt} onClick={()=>reframe(true)}>调平移轴</button>
-            <button onClick={runStitch}><GalleryHorizontalEnd/>三张接片</button>
+            <button disabled={waiting} onClick={runStitch}><GalleryHorizontalEnd/>三张接片</button>
           </div>
         </section>
        </fieldset>
       </aside>
     </div>
     {info&&<Measurements p={p} l={l} close={()=>showInfo(false)}/>}
-    {panorama&&<div className="overlay" role="dialog" aria-label="接片预览">
-      <section>
-        <div className="line"><h2>三张接片 · {vertical?'上下':'左右'}各 {Math.abs(p.shift).toFixed(1)} mm</h2>
-          <button aria-label="关闭接片" onClick={()=>setPanorama(null)}><X/></button></div>
-        <img src={panorama.url} alt="三次真实场景取景的拼接"/>
-        <p>{panorama.width.toFixed(1)} × {panorama.height.toFixed(1)} mm · 相邻重叠 {panorama.overlap.toFixed(1)} mm</p>
-        <small>{fixed?'固定镜头，按感光面位置拼合。':'固定机身，入瞳随镜头移动。近处可能出现重影或错位。'} 仅按位移拼合，保留错缝和亮度差。</small>
-        <a href={panorama.url} download={'暗箱-接片-'+l.id+'.png'}><Download/>保存接片</a>
-      </section>
-    </div>}
+    {manual&&<StudyManual close={()=>showManual(false)}/>}
+    {readingPair&&pin&&<CompareReadings a={pin} b={{station,lens:l,pose:p,zoom}} close={()=>readPair(false)}
+      match={({pose,station,zoom})=>{
+        setPose(pose);setStation(station);setZoom(zoom);setCenter(pin.center)
+        choose('shift');showTip('B 已回到 A 的机位');readPair(false)
+      }}/>}
+    {panorama&&bench.current&&<StitchReview deck={bench.current} plan={studyPlan(p,l)} restore={rig} technical={tech}
+      probe={(r,t)=>bench.current?.pickFilm(toIdeal(r,t),r)??null} close={()=>setPanorama(false)}/>}
   </main>
 }
 

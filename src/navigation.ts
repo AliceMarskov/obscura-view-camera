@@ -1,10 +1,20 @@
 const standalone=document.documentElement.hasAttribute('data-standalone')
+export const sharedFiles=standalone&&document.documentElement.hasAttribute('data-shared-assets')
+const available=new Set<string>()
+const groups=new Map<string,Promise<void>>()
+let loadGroup:(scene:string)=>Promise<void>
+export function useLocalFiles(loader:typeof loadGroup){loadGroup=loader}
 
 export function waitingForAssetGroup(scene:string){
+  if(sharedFiles)return !available.has(scene)
   return standalone&&document.readyState==='loading'&&!document.getElementById('ready-'+scene)
 }
 export function waitForAssetGroup(scene:string):Promise<void>{
   if(!waitingForAssetGroup(scene))return Promise.resolve()
+  if(sharedFiles){
+    if(!groups.has(scene))groups.set(scene,loadGroup(scene).then(()=>{available.add(scene)}))
+    return groups.get(scene)!
+  }
   return new Promise(resolve=>{
     function done(){
       document.removeEventListener('ready-'+scene,done)

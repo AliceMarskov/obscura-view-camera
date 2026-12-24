@@ -72,7 +72,7 @@ async function run(id,mobile){
   }
   const panorama=async()=>{
     await button('三张接片').click()
-    const im=page.locator('.overlay img')
+    const im=page.locator('.stitch-review img')
     await im.waitFor()
     const value=await im.evaluate(async el=>{
       await el.decode()
@@ -128,7 +128,7 @@ async function run(id,mobile){
     await page.mouse.move(1,1)
     assert.equal(await page.locator(study?'.observer-surfaces':'.systems').count(),0)
     assert.equal(await page.locator('.teaching,.lesson-controls').count(),0)
-    assert.equal(await button('学对焦').count(),study?0:1)
+    assert.equal(await button('实拍课').count(),study?0:1)
     assert.ok(await page.evaluate(()=>document.body.scrollWidth<=innerWidth+1))
     await shot('home')
     if(!study){

@@ -4,8 +4,9 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {build} from 'esbuild'
 import {chromium} from 'playwright-core'
 
-// Compare the same photograph with and without sand reflected into the local
-// radiance probe. The real foreground sand, all lights and geometry stay fixed.
+// This control isolates the probe only, including the specular term. It does
+// not remove sand from the Cycles diffuse bake. For total diffuse contribution
+// use the black-sand control in artwork/coast/meter_views.py instead.
 const output=path.resolve(process.argv[2]??'.preview/coast/lighting')
 await mkdir(output,{recursive:true})
 const source=`
@@ -88,7 +89,7 @@ try{
     for(let i=0;i<2;i++){
       const image=new Image();image.src=inputs[i];await image.decode()
       const x=12+(w+12)*i;g.drawImage(image,x,12,w,h)
-      g.fillText(i===0?'沙地正常反光':'只去掉沙地映回墙上的光',x,h+39)
+      g.fillText(i===0?'环境反射保留沙地':'仅从环境反射中去掉沙地，保留烘焙的漫反射',x,h+39)
     }
     return c.toDataURL('image/jpeg',.94).split(',')[1]
   },pictures)

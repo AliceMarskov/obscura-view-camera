@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {gunzipSync} from 'three/examples/jsm/libs/fflate.module.js'
-import {sceneryLoading} from './photographic.ts'
+import {binaryAsset} from './photographic.ts'
 import {windowPanes} from './lamp-window.ts'
 
 /** Each receiver starts with a three-byte vertex count, followed by six
@@ -54,8 +54,8 @@ export function applyLampObjectLight(set:T.Group){
     material.customProgramCacheKey=()=>cacheKey+'.sixPaneVisibility'
   })
   if(typeof document==='undefined')return
-  new T.FileLoader(sceneryLoading).setResponseType('arraybuffer').load('./scenery/lamp-pane-visibility.bin',data=>{
-    const bytes=gunzipSync(new Uint8Array(data as ArrayBuffer))
+  void binaryAsset('lamp-pane-visibility.bin',data=>{
+    const bytes=gunzipSync(new Uint8Array(data))
     const runs=paneVisibilityRuns(bytes,receivers.map(buffer=>buffer.count))
     for(const [i,buffer] of receivers.entries()){
       buffer.array.set(runs[i])

@@ -1,5 +1,11 @@
 # 更新记录 / Changelog
 
+## 2026-12-24 · [View Camera 1.2.0](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.2.0) · [Shift Lab 0.3.0](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/shift-study-v0.3.0)
+
+大画幅增加前组摆动与建筑透视，原地磅房课程保留。中画幅可以比较脚架和入瞳位置，换镜后回到 A 机位重拍。两款应用共用新的接片放大镜、科德角校准后的日光与影调。网页可先构图再载入全部纹理，电脑网页的沙地缓存可手动清除。默认保留原精度版，另提供轻量下载。两款应用均内置中英文手册，修正了同一标签页切换移轴机位链接时仍显示旧画面的问题。
+
+View Camera adds swing and architectural perspective alongside the weighbridge lesson. Shift Lab compares support and entrance-pupil positions and repeats a setup with another lens. Both applications share the new seam loupe, calibrated daylight and updated coastal tones. Web users can compose during texture loading. The desktop sand cache can be cleared. Original remains the default with Compact as an optional download. Both apps include illustrated bilingual guides. Shift Lab now loads the requested setup when following a second camera link in the same tab.
+
 ## [大画幅取景台 · View Camera v1.1.0](https://github.com/AliceMarskov/obscura-view-camera/releases/tag/large-format-v1.1.0)
 
 正常打开仍为自由取景。「学对焦」从地磅房 210 mm 机位开始，分五步演示皮腔调焦、沙姆交线与铰链线、两点合焦和景深。可自行选点，退出时恢复原来的相机，也可以带着练习结果继续拍摄。更新中英文手册、桌面与手机截图、离线配图。双应用包内的中画幅移轴对照台仍为 v0.2.1。

@@ -1,12 +1,13 @@
 import * as T from 'three'
 import {coastalSkyField,coastalSunlight,coastDaylight,coastSkyMap,coastSun} from './coast-sky.ts'
-import {duneEdgeGrass} from './coast-dune-grass.ts'
+import {duneEdgeGrass,edgeMaterials} from './coast-dune-grass.ts'
 import {boatRamp,cartCourse,pressCartRuts,rampLevel,slipwaySand} from './coast-cart.ts'
 import {depositYardSand} from './coast-sand-deposits.ts'
 import {pressCrewFootprints,scuffApproach,settleTrafficEdges} from './coast-sand-traffic.ts'
 import {looseGrainShader,looseGrainTexture} from './coast-grains.ts'
 import {marramFibreTangents,marramLight} from './coast-marram-light.ts'
 import {sceneryTexture} from './photographic.ts'
+import skyCard from './coast-cards.json' with {type:'json'}
 import {sandLayout} from './coast-sand-grid.ts'
 import {sandReader,SandRow,SandGridPrediction,sandShapeHash,type SandSurvey,type SandTileSurvey} from './coast-sand-bake.ts'
 
@@ -134,7 +135,17 @@ export const coastSandFinish={packed:[.79,.86,.94],loose:[1.39,1.26,1.025],low:.
 let yardCache:ReturnType<typeof sampleYard>|undefined
 let openingGround:ReturnType<typeof groundSampler>|undefined
 function yardField(){return yardCache??=sampleYard(yardRelief())}
-export function yardElevation(x:number,z:number){return (openingGround??yardField()).elevation(x,z)}
+export function yardElevation(x:number,z:number){
+  if(x<=apronLeft||x>=apronLeft+apronSize||z<=apronBack||z>=apronBack+apronSize)return 0
+  return (openingGround??yardField()).elevation(x,z)
+}
+
+// Independent of footprints, ruts and local wind crust. These tiles can be
+// meshed while the cart relief itself is still being constructed.
+export function outsideYard(tile:ReturnType<typeof sandLayout>[number]){
+  return tile.zs.at(-1)!<=apronBack||tile.zs[0]>=apronBack+apronSize||
+    tile.rows[0].at(-1)!<=apronLeft||tile.rows[0][0]>=apronLeft+apronSize
+}
 export function coastGroundHeight(x:number,z:number){
   return duneHeight(x,z)+yardElevation(x,z)
 }
@@ -164,10 +175,10 @@ export function sandTint(x:number,z:number,y:number,out:T.Color){
 // retain the thin dust fringe as well as the deeper drifts under broken ends.
 export const toeSurvey={left:352,back:1840,spanX:6360,spanZ:3010}
 let toeSamples:Uint16Array<ArrayBuffer>|undefined
-export function toeSandTexture(){
-  const width=512,height=224
-  if(!toeSamples){
-    const field=yardField(),samples=new Uint16Array(width*height*4),tint=new T.Color()
+const toeWidth=512,toeHeight=224
+export function makeToeSamples(field=yardField()){
+    const width=toeWidth,height=toeHeight
+    const samples=new Uint16Array(width*height*4),tint=new T.Color()
     const half=T.DataUtils.toHalfFloat
     for(let j=0;j<height;j++)for(let i=0;i<width;i++){
       const x=toeSurvey.left+(i+.5)*toeSurvey.spanX/width
@@ -179,9 +190,10 @@ export function toeSandTexture(){
       sandTint(x,z,y,tint)
       samples[k+3]=half(.2126*tint.r+.7152*tint.g+.0722*tint.b)
     }
-    toeSamples=samples
-  }
-  const map=new T.DataTexture(toeSamples,width,height,T.RGBAFormat,T.HalfFloatType)
+    return samples
+}
+export function toeSandTexture(){
+  const map=new T.DataTexture(toeSamples??=makeToeSamples(),toeWidth,toeHeight,T.RGBAFormat,T.HalfFloatType)
   map.name='Slipway · sand height and deposited depth'
   map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
   map.generateMipmaps=true;map.needsUpdate=true
@@ -407,9 +419,13 @@ let rippleSamples:Uint8Array<ArrayBuffer>|undefined
 let readySandTiles:Map<number,SandBuffers>|undefined
 export function releaseSandFields(){yardCache=undefined;toeSamples=undefined;rippleSamples=undefined;readySandTiles=undefined}
 export function hasSandFields(){return !!yardCache&&!!rippleSamples}
-export function installSandFields(fields:{yard:ReturnType<typeof yardRelief>;ripples:Uint8Array<ArrayBuffer>;tiles?:Map<number,SandBuffers>}){
+export function installSandFields(fields:{yard:ReturnType<typeof yardRelief>;ripples:Uint8Array<ArrayBuffer>;tiles?:Map<number,SandBuffers>;toe?:Uint16Array<ArrayBuffer>}){
   yardCache=sampleYard(fields.yard);rippleSamples=fields.ripples
+  toeSamples=fields.toe
   readySandTiles=fields.tiles
+}
+export function prepareToe(yard:ReturnType<typeof yardRelief>){
+  return withYardGround(yard,()=>makeToeSamples(sampleYard(yard)))
 }
 const rippleSize=768,ripplePeriod=2048
 export function makeRippleSamples(){
@@ -534,7 +550,12 @@ function sandMaterial(){
       // Cycles diffuse direct (sky) + diffuse indirect (sky and sun) are
       // outgoing linear radiance for a white Lambertian receiver.
       vec3 bakedSky=field.rgb*2.;
-      reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse*sandSkyAccess*yard.a,bakedSky*diffuseColor.rgb,valid);
+      // Past the 28 m ground chart the boat-door reflection probe sits in
+      // shadow, unlike the open beach. Use the integral of the same coastal
+      // sky and its two tangent derivatives on the gently sloping beach.
+      vec3 openBeach=vec3(${skyCard.up.join(',')})+
+        vec3(${skyCard.dx.join(',')})*base.x+vec3(${skyCard.dz.join(',')})*base.z;
+      reflectedLight.indirectDiffuse=mix(max(openBeach,vec3(0.))*sandSkyAccess*yard.a,bakedSky,valid)*diffuseColor.rgb;
     `).replace('#include <aomap_fragment>','')
     // The chart measures the fraction of the solar disk visible through the
     // static casters. Taking the minimum with a point-sun shadow here would
@@ -764,21 +785,28 @@ export function coastOcean(skyMap:T.Texture=coastSkyMap()){
 type BladeBuffer={position:number[];color:number[];index:number[]}
 function duneForeground(x:number,z:number){return z>10500&&z<22500&&x>-13600&&x<1000}
 
-export function coastGrass(){
-  const grass=new T.Group(),material=new T.MeshPhysicalMaterial({side:T.DoubleSide,vertexColors:true,
+export function grassStock(){
+  const material=new T.MeshPhysicalMaterial({side:T.DoubleSide,vertexColors:true,
     roughness:.50,anisotropy:.76,ior:1.46})
   const foliage=marramLight()
   foliage.apply(material)
   material.addEventListener('dispose',()=>foliage.chart.dispose())
-  grass.name='Coast · marram grass';material.name='Weathered beach grass'
-  const baseColor=new T.Color(),tipColor=new T.Color(),color=new T.Color()
-  let random=randomSequence(69721)
-  const patches=new Map<string,BladeBuffer>()
-  const undergrowth=new Map<string,{position:number[];normal:number[];uv:number[];color:number[];index:number[]}>()
+  material.name='Weathered beach grass'
   const dryGrass=new T.MeshStandardMaterial({map:sceneryTexture('coast-marram.webp'),side:T.DoubleSide,
     vertexColors:true,alphaTest:.47,roughness:.94})
   dryGrass.name='Marram · tangled leaves and dry seed heads'
   foliage.apply(dryGrass,true)
+  return {material,dryGrass,...edgeMaterials(material)}
+}
+
+export function coastGrass(stock=grassStock()){
+  const {material,dryGrass}=stock
+  const grass=new T.Group()
+  grass.name='Coast · marram grass'
+  const baseColor=new T.Color(),tipColor=new T.Color(),color=new T.Color()
+  let random=randomSequence(69721)
+  const patches=new Map<string,BladeBuffer>()
+  const undergrowth=new Map<string,{position:number[];normal:number[];uv:number[];color:number[];index:number[]}>()
   const clippings=[[.001,.244,.13],[.247,.62,.386],[.624,.999,.74]]
   // Bent sections describe the dense interior of a tuft. Their root positions
   // and headings stay fixed as the view moves. Real stalks break the silhouette.
@@ -983,7 +1011,7 @@ export function coastGrass(){
     geometry.setAttribute('color',new T.Float32BufferAttribute(data.color,3))
     const patch=new T.Mesh(geometry,dryGrass);patch.castShadow=true;patch.receiveShadow=true;grass.add(patch)
   }
-  grass.add(...duneEdgeGrass(grassRootHeight,randomSequence(108163),material))
+  grass.add(...duneEdgeGrass(grassRootHeight,randomSequence(108163),material,stock))
   return grass
 }
 

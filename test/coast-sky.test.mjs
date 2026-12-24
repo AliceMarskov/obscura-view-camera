@@ -5,6 +5,7 @@ import {FloatType} from 'three'
 import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js'
 import {rigForFraming} from '../src/equipment.ts'
 import {frames,objectRay,unit} from '../src/optics.ts'
+import cards from '../src/scenes/coast-cards.json' with {type:'json'}
 
 const bytes=await readFile(new URL('../public/scenery/coast-sky.hdr',import.meta.url))
 const sky=new HDRLoader().setDataType(FloatType).parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength))
@@ -15,6 +16,29 @@ function radiance(azimuth,elevation){
   const offset=(y*sky.width+x)*4
   return sky.data.subarray(offset,offset+3)
 }
+
+test('open beach and both slopes match independent integration of the original HDR sky',()=>{
+  for(const [nx,nz] of [[0,0],[.08,.04],[-.08,-.04],[.03,-.06],[-.03,.06]]){
+    const y=Math.sqrt(1-nx*nx-nz*nz),sum=[0,0,0]
+    // The production card uses every half-sphere texel of the packed RGBE.
+    // Check actual tilted cosines here at a different quadrature density.
+    const side=128,step=Math.PI/(2*side)
+    for(let j=0;j<side;j++){
+      const e=(j+.5)*step,h=Math.cos(e)
+      for(let i=0;i<4*side;i++){
+        const a=(i+.5)*step-Math.PI
+        const cosine=Math.max(0,h*(nx*Math.cos(a)+nz*Math.sin(a))+y*Math.sin(e))
+        const rgb=radiance(a,e)
+        for(let c=0;c<3;c++)sum[c]+=rgb[c]*h*cosine*step*step/Math.PI
+      }
+    }
+    for(let c=0;c<3;c++){
+      const predicted=cards.up[c]+nx*cards.dx[c]+nz*cards.dz[c]
+      assert.ok(Math.abs(predicted-sum[c])/sum[c]<((nx||nz) ? .022 : .008),
+        'indirect daylight on normal '+[nx,y,nz]+' channel '+c+' '+predicted+' vs '+sum[c])
+    }
+  }
+})
 
 test('low offshore and sunward sky differ in hue on the actual 150 mm rays',()=>{
   const rig=rigForFraming('coast-station','launch-road'),{lens,film}=frames(rig)

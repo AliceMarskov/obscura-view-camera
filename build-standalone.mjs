@@ -1,40 +1,38 @@
 import {build} from 'esbuild'
 import {mkdir,readFile} from 'node:fs/promises'
-import {sceneryAssets} from './scenery-assets.mjs'
+import {assetPlan} from './scenery-assets.mjs'
 import path from 'node:path'
-import {crc32,gunzipSync,gzipSync} from 'node:zlib'
+import {compressMember} from './verification/offline-gzip.mjs'
 
 import {selectEdition,publishHTML,checkProgram} from './editions.mjs'
 
 const args=process.argv.slice(2)
 const edition=selectEdition(args)
 const study=edition.id==='shift-study'
+const compact=args.includes('--compact')
 const paths=args.filter(arg=>!arg.startsWith('--'))
-const flags=['--large-format','--shift-study','--weighbridge','--lamp']
+const flags=['--large-format','--shift-study','--weighbridge','--lamp','--compact']
 if(paths.length>1||args.some(arg=>arg.startsWith('--')&&!flags.includes(arg)&&!arg.startsWith('--office-model=')))
   throw Error('Unsupported standalone build arguments')
-const output=path.resolve(paths[0]??path.join('dist',edition.file))
+const directory=compact?'dist/compact':'dist'
+const output=path.resolve(paths[0]??path.join(directory,edition.file))
 const officeModel=process.argv.find(arg=>arg.startsWith('--office-model='))?.slice('--office-model='.length)
+if(compact&&(officeModel||paths.length))throw Error('Compact builds have a dedicated output and model')
 const startScene=process.argv.includes('--weighbridge')?'weighbridge':process.argv.includes('--lamp')?'lamp-workshop':'coast-station'
 const text=file=>readFile(file,'utf8')
-const mime={'.webp':'image/webp','.hdr':'application/octet-stream','.bin':'application/octet-stream','.glb':'model/gltf-binary'}
+const mime={'.webp':'image/webp','.avif':'image/avif','.hdr':'application/octet-stream','.bin':'application/octet-stream','.glb':'model/gltf-binary'}
 const packedSky=name=>name.endsWith('-sky.bin')||name.endsWith('.hdr')
 
 function packGzip(bytes){
-  const packed=gzipSync(bytes,{level:9})
-  // Some large members have arrived with a stale trailer even though
-  // the deflated bytes were intact. Check against the full source buffer.
-  const checksum=crc32(bytes)
-  if(packed.readUInt32LE(packed.length-8)!==checksum)packed.writeUInt32LE(checksum,packed.length-8)
-  if(!gunzipSync(packed).equals(bytes))throw new Error('Offline gzip round-trip failed')
-  return packed.toString('base64')
+  return compressMember(bytes).toString('base64')
 }
 
 async function packScenery(){
-  return Object.fromEntries(await Promise.all(sceneryAssets.map(async name=>{
+  const sources=await assetPlan(compact)
+  return Object.fromEntries(await Promise.all(Array.from(sources,async ([name,source])=>{
     const type=mime[path.extname(name)]
     if(!type)throw new Error('Unknown scenery format: '+name)
-    const bytes=await readFile(name==='weighbridge.glb'&&officeModel?officeModel:path.join('public/scenery',name))
+    const bytes=await readFile(name==='weighbridge.glb'&&officeModel?officeModel:source)
     if(packedSky(name)||name.endsWith('.glb'))return ['./scenery/'+name,'data:application/gzip;base64,'+packGzip(bytes)]
     return ['./scenery/'+name,'data:'+type+';base64,'+bytes.toString('base64')]
   })))
@@ -44,7 +42,7 @@ const [bundle,index,calibration,icon,assets,licenses]=await Promise.all([
   build({entryPoints:{main:edition.entry,loader:'src/standalone-program.ts',
     ...(study?{}:{calibration:'src/calibration.ts'}),'coast-field-worker':'src/coast-field-worker.ts'},
     outdir:'dist',write:false,bundle:true,format:'iife',platform:'browser',target:'es2022',
-    jsx:'automatic',minify:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"'}}),
+    jsx:'automatic',minify:true,legalComments:'inline',define:{'process.env.NODE_ENV':'"production"','__COAST_OVERVIEW__':'null'}}),
   text(edition.template),study?'':text('calibration.html'),readFile('public/aperture.svg'),packScenery(),
   Promise.all([
     text('LICENSE'),text('ASSETS.md'),text('node_modules/meshoptimizer/LICENSE.md').then(s=>'meshoptimizer\n'+s),
@@ -108,10 +106,10 @@ if(new URLSearchParams(location.search).get('view')==='calibration'){
 }
 </script>`}
 `
-const opening=startScene?' data-start-scene="'+startScene+'"':''
+const opening=(compact?' data-compact':'')+(startScene?' data-start-scene="'+startScene+'"':'')
 let html=replaceOnce(index,'<html lang="zh-CN">','<html lang="zh-CN" data-standalone data-edition="'+edition.id+'" data-version="'+edition.version+'"'+(officeModel?' data-office-study':'')+opening+'>')
 html=replaceOnce(html,'href="./aperture.svg"','href="'+favicon+'"')
-if(!study)for(const id of ['scenes','focus','plane']){
+for(const id of edition.illustrations){
   const name='manual-'+id+'.webp'
   html=replaceOnce(html,'content="./'+name+'"','content="data:image/webp;base64,'+
     (await readFile('public/'+name)).toString('base64')+'"')

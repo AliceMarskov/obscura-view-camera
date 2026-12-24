@@ -15,20 +15,7 @@ from atlas import trim_radiance
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from pack_webp import smallest_exact
-
-
-def scene_bytes(source):
-    raw = source.read_bytes()
-    if struct.unpack_from('<4sII', raw) != (b'glTF', 2, len(raw)):
-        raise ValueError('Expected a binary glTF 2 model')
-    length, kind = struct.unpack_from('<I4s', raw, 12)
-    if kind != b'JSON':
-        raise ValueError('Missing JSON chunk')
-    doc = json.loads(raw[20:20 + length])
-    binary_length, kind = struct.unpack_from('<I4s', raw, 20 + length)
-    if kind != b'BIN\0' or length + 28 + binary_length != len(raw):
-        raise ValueError('Expected one embedded binary buffer')
-    return doc, memoryview(raw)[28 + length:]
+from glb_io import scene_bytes
 
 
 def encode_scene(source, output):

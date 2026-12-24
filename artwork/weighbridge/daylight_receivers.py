@@ -28,6 +28,7 @@ def main():
     cli.add_argument('master', type=Path)
     cli.add_argument('output', type=Path)
     cli.add_argument('--audit', action='store_true', help='Also measure the window returns and wood floor for comparison')
+    cli.add_argument('--only', choices=tuple(SIZES), help='Measure just this receiver without rebaking the others')
     args = cli.parse_args(sys.argv[sys.argv.index('--')+1:])
     args.output.mkdir(parents=True, exist_ok=True)
     inputs = [Path(bpy.data.filepath), args.master, Path(__file__),
@@ -41,7 +42,7 @@ def main():
     scene = bpy.context.scene
     configure(scene)
     for label,(w,h) in SIZES.items():
-        if label!='continuous-walls' and not args.audit:
+        if (args.only and label != args.only) or (not args.only and label!='continuous-walls' and not args.audit):
             continue
         xyz,uv,tris = master_mesh(args.master, label)
         used, remap = np.unique(tris, return_inverse=True)

@@ -2,15 +2,12 @@
 import argparse
 import io
 import json
-import os
-import struct
-import tempfile
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-from pack_web_model import scene_bytes
+from glb_io import scene_bytes, embedded_views, write_scene
 from packed_radiance import decode, encode
 
 
@@ -25,45 +22,6 @@ def color_map(rgb):
     linear = np.clip(rgb / scale, 0, 1)
     encoded = np.where(linear <= .0031308, 12.92*linear, 1.055*linear**(1/2.4)-.055)
     return np.rint(255*encoded).astype('u1'), scale
-
-
-def embedded_views(doc, bin_data):
-    payloads = []
-    for view in doc['bufferViews']:
-        physical = view.get('extensions', {}).get('EXT_meshopt_compression', view)
-        start = physical.get('byteOffset', 0)
-        assert physical['buffer'] == 0
-        payloads.append(bin_data[start:start+physical['byteLength']])
-    return payloads
-
-
-def write_scene(doc, payloads, output):
-    binary = bytearray()
-    decoded = 0
-    for view, payload in zip(doc['bufferViews'], payloads, strict=True):
-        physical = view.get('extensions', {}).get('EXT_meshopt_compression', view)
-        if physical is not view:
-            assert view['buffer'] == 1
-            view['byteOffset'] = decoded
-            decoded += (view['byteLength'] + 3) & ~3
-        binary.extend(bytes(-len(binary) % 4))
-        physical.update(byteOffset=len(binary), byteLength=len(payload))
-        binary.extend(payload)
-    doc['buffers'][0]['byteLength'] = len(binary)
-    if decoded:
-        doc['buffers'][1]['byteLength'] = decoded
-    binary.extend(bytes(-len(binary) % 4))
-    header = json.dumps(doc, separators=(',', ':')).encode()
-    header += b' ' * (-len(header) % 4)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
-        staged = Path(folder)/'scene.glb'
-        with staged.open('wb') as file:
-            file.write(struct.pack('<4sIII4s', b'glTF',2,len(header)+len(binary)+28,len(header),b'JSON'))
-            file.write(header)
-            file.write(struct.pack('<I4s',len(binary),b'BIN\0'))
-            file.write(binary)
-        os.replace(staged, output)
 
 
 def build(model, folder, output):

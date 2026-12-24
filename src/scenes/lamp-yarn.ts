@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {unzlibSync} from 'three/examples/jsm/libs/fflate.module.js'
-import {sceneryLoading} from './photographic.ts'
+import {binaryAsset} from './photographic.ts'
 import cut from './lamp-cloth.json' with {type:'json'}
 
 // RGB transport holds height, reflectance and two small corrections. The
@@ -98,15 +98,11 @@ export function yarnTexture(){
   map.anisotropy=8
   map.needsUpdate=true
   if(typeof document!=='undefined'){
-    const url='./scenery/lamp-linen-yarn.bin',job='lamp-yarn-restore'
-    sceneryLoading.itemStart(job)
-    new T.FileLoader(sceneryLoading).setResponseType('arraybuffer').load(url,data=>{
-      readYarnTransport(data as ArrayBuffer).then(({rgba,width})=>{
-        map.image={data:restoreYarnField(rgba,width),width,height:width}
-        map.needsUpdate=true
-      }).catch(error=>{console.error(error);sceneryLoading.itemError(job)})
-        .finally(()=>sceneryLoading.itemEnd(job))
-    },undefined,()=>sceneryLoading.itemEnd(job))
+    void binaryAsset('lamp-linen-yarn.bin',async data=>{
+      const {rgba,width}=await readYarnTransport(data)
+      map.image={data:restoreYarnField(rgba,width),width,height:width}
+      map.needsUpdate=true
+    })
   }
   return map
 }
