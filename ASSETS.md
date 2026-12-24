@@ -1,5 +1,9 @@
 # 正式版资产来源 / Asset credits
 
+原精度版和轻量版共用下列来源。轻量版对地磅房 13 张颜色图做了有限精度处理，科德角的 `coast-west-window.webp` 和 `coast-upper-windows.webp` 改用同名的 AVIF 文件。修灯铺不变。详见[构建与校验](docs/asset-delivery.md)。
+
+The optional compact profile uses the same sources. It recodes 13 office colour textures and substitutes AVIF for the two coastal window reflection fields. The lamp shop is unchanged. See [delivery profiles](docs/asset-delivery.md).
+
 在线版和离线 HTML 共用 32 项场景资产。下表按发布文件逐项列出来源。场景尺寸为教学构图设定，说明和手册的配图均为模拟器在原机位拍摄的画面。[运行清单](scenery-assets.mjs)
 
 The hosted and offline editions use the same 32 runtime assets. The illustrations in both language guides and in the workbench were exposed in the simulator. The original software is licensed under MIT. External imagery and third-party software retain their own licenses. [License](LICENSE)
